@@ -1,0 +1,2033 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健身打卡 - 健康生活从这里开始</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <!-- Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        accent: '#F59E0B',
+                        background: '#F9FAFB',
+                        text: '#1F2937'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Roboto', 'sans-serif']
+                    },
+                    animation: {
+                        'bounce-short': 'bounce 0.5s ease-in-out 2',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite'
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .glass-effect {
+                background: rgba(255, 255, 255, 0.7);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+            }
+            .card-shadow {
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            }
+            .btn-shadow {
+                box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+            }
+            .btn-shadow:active {
+                box-shadow: 0 1px 2px rgba(59, 130, 246, 0.3);
+                transform: translateY(1px);
+            }
+        }
+    </style>
+</head>
+<body class="bg-background text-text min-h-screen flex flex-col">
+    <!-- 顶部导航 -->
+    <header class="bg-white shadow-sm sticky top-0 z-10">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/fff32f8f8ba74a73a739335d09bb686c~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=20260321140116DD4F48C76889DCE36C60&amp;rrcfp=f06b921b&amp;x-expires=1776664911&amp;x-signature=bdDimkrwMTwxdRpP6ovByUeLm4g%3D" alt="健身打卡" class="h-8 w-8">
+                <h1 class="text-xl font-bold text-primary">健身打卡</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span id="current-date" class="text-sm text-gray-600"></span>
+                <div class="relative" id="user-profile-container">
+                    <button id="user-profile" class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center">
+                        <i class="fa fa-user"></i>
+                    </button>
+                    <div id="user-profile-dropdown" class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg p-4 z-50 hidden">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center text-xl font-bold mr-3">
+                                <span id="dropdown-user-avatar">健</span>
+                            </div>
+                            <div>
+                                <h4 id="dropdown-user-name" class="font-semibold text-sm">健身达人</h4>
+                                <p id="dropdown-user-goal" class="text-xs text-gray-600">目标：增肌</p>
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <button id="edit-profile" class="w-full py-2 text-sm bg-primary text-white rounded-lg font-medium hover:bg-blue-600 transition-colors">
+                                编辑个人信息
+                            </button>
+                            <button id="save-body-data" class="w-full py-2 text-sm bg-gray-100 text-gray-800 rounded-lg font-medium hover:bg-gray-200 transition-colors">
+                                身体数据
+                            </button>
+                            <button id="save-goals" class="w-full py-2 text-sm bg-gray-100 text-gray-800 rounded-lg font-medium hover:bg-gray-200 transition-colors">
+                                健身目标
+                            </button>
+                            <button id="export-data" class="w-full py-2 text-sm bg-gray-100 text-gray-800 rounded-lg font-medium hover:bg-gray-200 transition-colors">
+                                导出数据
+                            </button>
+                            <button id="clear-data" class="w-full py-2 text-sm bg-red-100 text-red-600 rounded-lg font-medium hover:bg-red-200 transition-colors">
+                                清除数据
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="flex-grow container mx-auto px-4 py-6">
+        <!-- 页面容器 -->
+        <div id="page-container">
+            <!-- 打卡页面 -->
+            <div id="checkin-page" class="page active">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold mb-2">今日打卡</h2>
+                    <p class="text-gray-600">记录你的健身活动，保持健康生活方式</p>
+                </div>
+
+                <!-- 打卡状态卡片 -->
+                <div class="bg-white rounded-xl p-6 mb-6 card-shadow">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold">今日状态</h3>
+                            <p class="text-gray-500" id="checkin-status-text">还未完成今日打卡</p>
+                        </div>
+                        <div id="checkin-status-badge" class="px-4 py-2 rounded-full bg-gray-200 text-gray-700 font-medium">
+                            未完成
+                        </div>
+                    </div>
+                    <button id="checkin-button" class="w-full py-3 bg-primary text-white rounded-lg font-medium btn-shadow hover:bg-blue-600 transition-colors">
+                        开始打卡
+                    </button>
+                </div>
+
+                <!-- 运动类型选择 -->
+                <div class="bg-white rounded-xl p-6 mb-6 card-shadow">
+                    <h3 class="text-lg font-semibold mb-4">选择运动类型</h3>
+                    <div class="grid grid-cols-3 gap-4" id="exercise-types">
+                        <div class="exercise-type bg-gray-100 rounded-lg p-4 text-center cursor-pointer hover:bg-gray-200 transition-colors" data-type="running">
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/ddb69f66b85a4a8b82501fa4e65ce169~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=20260321140116DD4F48C76889DCE36C60&amp;rrcfp=f06b921b&amp;x-expires=1776664921&amp;x-signature=L5ucj9NqHzGgivVrL%2FrJeGy20sY%3D" alt="跑步" class="w-12 h-12 mx-auto mb-2">
+                            <span class="text-sm">跑步</span>
+                        </div>
+                        <div class="exercise-type bg-gray-100 rounded-lg p-4 text-center cursor-pointer hover:bg-gray-200 transition-colors" data-type="weightlifting">
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/ddb69f66b85a4a8b82501fa4e65ce169~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=20260321140116DD4F48C76889DCE36C60&amp;rrcfp=f06b921b&amp;x-expires=1776664921&amp;x-signature=L5ucj9NqHzGgivVrL%2FrJeGy20sY%3D" alt="举重" class="w-12 h-12 mx-auto mb-2">
+                            <span class="text-sm">举重</span>
+                        </div>
+                        <div class="exercise-type bg-gray-100 rounded-lg p-4 text-center cursor-pointer hover:bg-gray-200 transition-colors" data-type="swimming">
+                            <i class="fa fa-swimmer w-12 h-12 mx-auto mb-2 text-3xl text-primary"></i>
+                            <span class="text-sm">游泳</span>
+                        </div>
+                        <div class="exercise-type bg-gray-100 rounded-lg p-4 text-center cursor-pointer hover:bg-gray-200 transition-colors" data-type="hiking">
+                            <i class="fa fa-mountain w-12 h-12 mx-auto mb-2 text-3xl text-primary"></i>
+                            <span class="text-sm">爬坡</span>
+                        </div>
+                        <div class="exercise-type bg-gray-100 rounded-lg p-4 text-center cursor-pointer hover:bg-gray-200 transition-colors" data-type="walking">
+                            <i class="fa fa-walking w-12 h-12 mx-auto mb-2 text-3xl text-primary"></i>
+                            <span class="text-sm">步行</span>
+                        </div>
+                        <div class="exercise-type bg-gray-100 rounded-lg p-4 text-center cursor-pointer hover:bg-gray-200 transition-colors" data-type="cycling">
+                            <i class="fa fa-bicycle w-12 h-12 mx-auto mb-2 text-3xl text-primary"></i>
+                            <span class="text-sm">骑行</span>
+                        </div>
+                        <div class="exercise-type bg-gray-100 rounded-lg p-4 text-center cursor-pointer hover:bg-gray-200 transition-colors" data-type="yoga">
+                            <i class="fa fa-om w-12 h-12 mx-auto mb-2 text-3xl text-primary"></i>
+                            <span class="text-sm">瑜伽</span>
+                        </div>
+                        <div class="exercise-type bg-gray-100 rounded-lg p-4 text-center cursor-pointer hover:bg-gray-200 transition-colors" data-type="basketball">
+                            <i class="fa fa-basketball-ball w-12 h-12 mx-auto mb-2 text-3xl text-primary"></i>
+                            <span class="text-sm">篮球</span>
+                        </div>
+                        <div class="exercise-type bg-gray-100 rounded-lg p-4 text-center cursor-pointer hover:bg-gray-200 transition-colors" id="add-exercise">
+                            <i class="fa fa-plus w-12 h-12 mx-auto mb-2 text-3xl text-primary"></i>
+                            <span class="text-sm">添加</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 运动详情 -->
+                <div id="exercise-details" class="bg-white rounded-xl p-6 mb-6 card-shadow hidden">
+                    <h3 class="text-lg font-semibold mb-4">运动详情</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-gray-700 mb-2">运动时长（分钟）</label>
+                            <input type="number" id="exercise-duration" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" placeholder="请输入运动时长">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 mb-2">消耗热量（卡路里）</label>
+                            <input type="number" id="exercise-calories" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" placeholder="请输入消耗热量">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 mb-2">备注</label>
+                            <textarea id="exercise-notes" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" rows="3" placeholder="添加备注（可选）"></textarea>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex space-x-4">
+                        <button id="cancel-exercise" class="flex-1 py-3 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 transition-colors">
+                            取消
+                        </button>
+                        <button id="save-exercise" class="flex-1 py-3 bg-primary text-white rounded-lg font-medium btn-shadow hover:bg-blue-600 transition-colors">
+                            保存
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 今日运动记录 -->
+                <div id="today-exercises" class="bg-white rounded-xl p-6 mb-6 card-shadow">
+                    <h3 class="text-lg font-semibold mb-4">今日运动记录</h3>
+                    <div id="exercises-list" class="space-y-3">
+                        <p class="text-gray-500 text-center py-4">暂无运动记录</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 食物热量页面 -->
+            <div id="food-page" class="page hidden">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold mb-2">食物热量计算</h2>
+                    <p class="text-gray-600">记录你的食物摄入，控制每日热量</p>
+                </div>
+
+                <!-- 食物搜索 -->
+                <div class="bg-white rounded-xl p-6 mb-6 card-shadow">
+                    <div class="flex">
+                        <input type="text" id="food-search" class="flex-1 px-4 py-3 border rounded-l-lg focus:outline-none focus:ring-2 focus:ring-primary" placeholder="搜索食物...">
+                        <button id="search-food-button" class="px-4 py-3 bg-primary text-white rounded-r-lg btn-shadow hover:bg-blue-600 transition-colors">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 食物搜索结果 -->
+                <div id="food-search-results" class="bg-white rounded-xl p-6 mb-6 card-shadow hidden">
+                    <h3 class="text-lg font-semibold mb-4">搜索结果</h3>
+                    <div id="food-results-list" class="space-y-3">
+                        <!-- 搜索结果将在这里动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 食物详情 -->
+                <div id="food-details" class="bg-white rounded-xl p-6 mb-6 card-shadow hidden">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 id="food-name" class="text-lg font-semibold">食物名称</h3>
+                        <button id="close-food-details" class="text-gray-500 hover:text-gray-700">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div class="bg-gray-100 rounded-lg p-3 text-center">
+                            <p class="text-gray-600 text-sm">热量</p>
+                            <p id="food-calories" class="text-xl font-semibold">0 卡路里</p>
+                        </div>
+                        <div class="bg-gray-100 rounded-lg p-3 text-center">
+                            <p class="text-gray-600 text-sm">份量</p>
+                            <p id="food-serving" class="text-xl font-semibold">100 克</p>
+                        </div>
+                        <div class="bg-gray-100 rounded-lg p-3 text-center">
+                            <p class="text-gray-600 text-sm">蛋白质</p>
+                            <p id="food-protein" class="text-xl font-semibold">0 克</p>
+                        </div>
+                        <div class="bg-gray-100 rounded-lg p-3 text-center">
+                            <p class="text-gray-600 text-sm">碳水化合物</p>
+                            <p id="food-carbs" class="text-xl font-semibold">0 克</p>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">摄入量（克）</label>
+                        <input type="number" id="food-quantity" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" placeholder="请输入摄入量">
+                    </div>
+                    <div class="mt-6">
+                        <button id="add-food" class="w-full py-3 bg-primary text-white rounded-lg font-medium btn-shadow hover:bg-blue-600 transition-colors">
+                            添加到今日记录
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 今日食物记录 -->
+                <div id="today-foods" class="bg-white rounded-xl p-6 mb-6 card-shadow">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">今日食物记录</h3>
+                        <div>
+                            <span class="text-gray-600">总计：</span>
+                            <span id="total-calories" class="font-semibold">0</span>
+                            <span class="text-gray-600"> 卡路里</span>
+                        </div>
+                    </div>
+                    <div id="foods-list" class="space-y-3">
+                        <p class="text-gray-500 text-center py-4">暂无食物记录</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 数据统计页面 -->
+            <div id="stats-page" class="page hidden">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold mb-2">数据统计</h2>
+                    <p class="text-gray-600">查看你的健身进度和趋势</p>
+                </div>
+
+                <!-- 统计概览 -->
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div class="bg-white rounded-xl p-4 card-shadow">
+                        <p class="text-gray-600 text-sm">本周打卡天数</p>
+                        <p id="weekly-checkins" class="text-2xl font-bold">0/7 天</p>
+                    </div>
+                    <div class="bg-white rounded-xl p-4 card-shadow">
+                        <p class="text-gray-600 text-sm">本周运动时长</p>
+                        <p id="weekly-duration" class="text-2xl font-bold">0 分钟</p>
+                    </div>
+                    <div class="bg-white rounded-xl p-4 card-shadow">
+                        <p class="text-gray-600 text-sm">本周消耗热量</p>
+                        <p id="weekly-calories" class="text-2xl font-bold">0 卡路里</p>
+                    </div>
+                    <div class="bg-white rounded-xl p-4 card-shadow">
+                        <p class="text-gray-600 text-sm">连续打卡天数</p>
+                        <p id="streak-days" class="text-2xl font-bold">0 天</p>
+                    </div>
+                </div>
+
+                <!-- 图表 -->
+                <div class="bg-white rounded-xl p-6 mb-6 card-shadow">
+                    <h3 class="text-lg font-semibold mb-4">健身频率</h3>
+                    <canvas id="checkins-chart" height="200"></canvas>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 mb-6 card-shadow">
+                    <h3 class="text-lg font-semibold mb-4">热量摄入与消耗</h3>
+                    <canvas id="calories-chart" height="200"></canvas>
+                </div>
+
+                <!-- 智能建议 -->
+                <div class="bg-white rounded-xl p-6 mb-6 card-shadow">
+                    <div class="flex items-center mb-4">
+                        <i class="fa fa-lightbulb-o text-accent text-xl mr-2"></i>
+                        <h3 class="text-lg font-semibold">智能建议</h3>
+                    </div>
+                    <div id="ai-suggestions" class="space-y-3">
+                        <p class="text-gray-500 text-center py-4">暂无建议，继续记录数据以获取个性化建议</p>
+                    </div>
+                </div>
+            </div>
+
+            
+        </div>
+    </main>
+
+    <!-- 底部导航 -->
+    <nav class="bg-white shadow-lg fixed bottom-0 left-0 right-0 z-20">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-around py-3">
+                <button class="nav-button active flex flex-col items-center" data-page="checkin-page">
+                    <i class="fa fa-calendar-check-o text-xl"></i>
+                    <span class="text-xs mt-1">打卡</span>
+                </button>
+                <button class="nav-button flex flex-col items-center" data-page="food-page">
+                    <i class="fa fa-cutlery text-xl"></i>
+                    <span class="text-xs mt-1">食物</span>
+                </button>
+                <button class="nav-button flex flex-col items-center" data-page="stats-page">
+                    <i class="fa fa-bar-chart text-xl"></i>
+                    <span class="text-xs mt-1">统计</span>
+                </button>
+                
+            </div>
+        </div>
+    </nav>
+
+    <!-- 模态框 -->
+    <div id="modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="modal-title" class="text-lg font-semibold">模态框标题</h3>
+                <button id="close-modal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            <div id="modal-content" class="mb-6">
+                <!-- 模态框内容将在这里动态生成 -->
+            </div>
+            <div class="flex justify-end space-x-4">
+                <button id="modal-cancel" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 transition-colors">
+                    取消
+                </button>
+                <button id="modal-confirm" class="px-4 py-2 bg-primary text-white rounded-lg font-medium btn-shadow hover:bg-blue-600 transition-colors">
+                    确认
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+<script>
+    // 数据存储
+    const AppData = {
+        // 用户信息
+        user: {
+            name: "健身达人",
+            avatar: "",
+            fitnessGoal: "增肌",
+            dailyCalorieGoal: 2000,
+            height: 170,
+            weight: 65,
+            age: 25,
+            gender: "male",
+            weeklyFrequency: 4,
+            exerciseTime: 60
+        },
+        
+        // 打卡记录
+        checkins: [],
+        
+        // 食物记录
+        foodRecords: [],
+        
+        // 运动类型（包含MET值）
+        exerciseTypes: {
+            running: { name: "跑步", met: 8.0 },
+            weightlifting: { name: "举重", met: 5.0 },
+            swimming: { name: "游泳", met: 6.0 },
+            hiking: { name: "爬坡", met: 4.0 },
+            walking: { name: "步行", met: 3.5 },
+            cycling: { name: "骑行", met: 6.8 },
+            yoga: { name: "瑜伽", met: 2.5 },
+            basketball: { name: "篮球", met: 6.5 }
+        },
+        
+        // 食物数据库（详细）
+        foodDatabase: [
+            // 水果类
+            { id: 1, name: "苹果", calories: 52, serving: 100, protein: 0.3, carbs: 13.8, fat: 0.2, category: "水果" },
+            { id: 2, name: "香蕉", calories: 89, serving: 100, protein: 1.1, carbs: 22.8, fat: 0.3, category: "水果" },
+            { id: 3, name: "橙子", calories: 47, serving: 100, protein: 0.9, carbs: 11.8, fat: 0.1, category: "水果" },
+            { id: 4, name: "草莓", calories: 32, serving: 100, protein: 0.7, carbs: 7.7, fat: 0.3, category: "水果" },
+            { id: 5, name: "葡萄", calories: 69, serving: 100, protein: 0.7, carbs: 18.1, fat: 0.2, category: "水果" },
+            { id: 6, name: "西瓜", calories: 30, serving: 100, protein: 0.6, carbs: 7.6, fat: 0.1, category: "水果" },
+            { id: 7, name: "桃子", calories: 39, serving: 100, protein: 0.9, carbs: 9.5, fat: 0.1, category: "水果" },
+            { id: 8, name: "梨", calories: 57, serving: 100, protein: 0.4, carbs: 15.2, fat: 0.1, category: "水果" },
+            { id: 9, name: "芒果", calories: 60, serving: 100, protein: 0.8, carbs: 15, fat: 0.4, category: "水果" },
+            { id: 10, name: "猕猴桃", calories: 61, serving: 100, protein: 1.1, carbs: 14.5, fat: 0.4, category: "水果" },
+            
+            // 蔬菜类
+            { id: 11, name: "西兰花", calories: 34, serving: 100, protein: 2.8, carbs: 6.6, fat: 0.4, category: "蔬菜" },
+            { id: 12, name: "菠菜", calories: 23, serving: 100, protein: 2.9, carbs: 3.6, fat: 0.4, category: "蔬菜" },
+            { id: 13, name: "胡萝卜", calories: 41, serving: 100, protein: 0.9, carbs: 9.6, fat: 0.2, category: "蔬菜" },
+            { id: 14, name: "西红柿", calories: 18, serving: 100, protein: 0.9, carbs: 3.9, fat: 0.2, category: "蔬菜" },
+            { id: 15, name: "黄瓜", calories: 15, serving: 100, protein: 0.7, carbs: 3.6, fat: 0.1, category: "蔬菜" },
+            { id: 16, name: "土豆", calories: 77, serving: 100, protein: 2, carbs: 17, fat: 0.1, category: "蔬菜" },
+            { id: 17, name: "洋葱", calories: 40, serving: 100, protein: 1.1, carbs: 9.3, fat: 0.1, category: "蔬菜" },
+            { id: 18, name: "茄子", calories: 25, serving: 100, protein: 1.1, carbs: 5.8, fat: 0.2, category: "蔬菜" },
+            { id: 19, name: "芹菜", calories: 16, serving: 100, protein: 0.7, carbs: 3.1, fat: 0.1, category: "蔬菜" },
+            { id: 20, name: "生菜", calories: 15, serving: 100, protein: 1.3, carbs: 2.7, fat: 0.2, category: "蔬菜" },
+            { id: 21, name: "菠菜", calories: 23, serving: 100, protein: 2.9, carbs: 3.6, fat: 0.4, category: "蔬菜", iron: 2.7, vitaminC: 28.1, vitaminK: 483 },
+            { id: 22, name: "西兰花", calories: 34, serving: 100, protein: 2.8, carbs: 6.6, fat: 0.4, category: "蔬菜", vitaminC: 89.2, vitaminK: 101, fiber: 2.6 },
+            { id: 23, name: "胡萝卜", calories: 41, serving: 100, protein: 0.9, carbs: 9.6, fat: 0.2, category: "蔬菜", vitaminA: 835, vitaminK: 13, fiber: 2.8 },
+            { id: 24, name: "西红柿", calories: 18, serving: 100, protein: 0.9, carbs: 3.9, fat: 0.2, category: "蔬菜", vitaminC: 13.7, lycopene: 2.6, potassium: 237 },
+            { id: 25, name: "黄瓜", calories: 15, serving: 100, protein: 0.6, carbs: 3.6, fat: 0.1, category: "蔬菜", vitaminK: 16, potassium: 147, water: 96.7 },
+            { id: 26, name: "茄子", calories: 25, serving: 100, protein: 1.1, carbs: 5.8, fat: 0.2, category: "蔬菜", fiber: 3.0, potassium: 238, antioxidants: true },
+            { id: 27, name: "土豆", calories: 77, serving: 100, protein: 2.0, carbs: 17.0, fat: 0.1, category: "蔬菜", potassium: 421, vitaminC: 19.7, fiber: 2.2 },
+            { id: 28, name: "红薯", calories: 86, serving: 100, protein: 1.6, carbs: 20.1, fat: 0.1, category: "蔬菜", betaCarotene: 7097, vitaminA: 709, fiber: 3.0 },
+            
+            // 肉类
+            { id: 21, name: "鸡胸肉", calories: 165, serving: 100, protein: 31, carbs: 0, fat: 3.6, category: "肉类" },
+            { id: 22, name: "牛肉", calories: 250, serving: 100, protein: 26, carbs: 0, fat: 17, category: "肉类" },
+            { id: 23, name: "猪肉", calories: 297, serving: 100, protein: 26, carbs: 0, fat: 20, category: "肉类" },
+            { id: 24, name: "羊肉", calories: 294, serving: 100, protein: 25, carbs: 0, fat: 21, category: "肉类" },
+            { id: 25, name: "瘦牛肉", calories: 106, serving: 100, protein: 20.2, carbs: 0, fat: 2.6, category: "肉类", iron: 2.8, zinc: 3.7 },
+            { id: 26, name: "五花肉", calories: 395, serving: 100, protein: 13.2, carbs: 0, fat: 37.0, category: "肉类", saturatedFat: 12.7 },
+            { id: 27, name: "排骨", calories: 278, serving: 100, protein: 18.3, carbs: 0, fat: 21.3, category: "肉类", calcium: 15, phosphorus: 145 },
+            { id: 28, name: "猪蹄", calories: 260, serving: 100, protein: 22.6, carbs: 0, fat: 18.8, category: "肉类", collagen: true, calcium: 33 },
+            { id: 29, name: "三文鱼", calories: 208, serving: 100, protein: 20, carbs: 0, fat: 13.4, category: "肉类" },
+            { id: 26, name: "金枪鱼", calories: 184, serving: 100, protein: 29, carbs: 0, fat: 7, category: "肉类" },
+            { id: 27, name: "虾", calories: 99, serving: 100, protein: 20, carbs: 0, fat: 1.5, category: "肉类" },
+            { id: 28, name: "鸡蛋", calories: 155, serving: 100, protein: 13, carbs: 1.1, fat: 11, category: "蛋类" },
+            { id: 29, name: "鸭蛋", calories: 180, serving: 100, protein: 13, carbs: 1.3, fat: 13, category: "蛋类" },
+            { id: 30, name: "鹌鹑蛋", calories: 160, serving: 100, protein: 13, carbs: 1.1, fat: 11, category: "蛋类" },
+            
+            // 主食类
+            { id: 31, name: "米饭", calories: 130, serving: 100, protein: 2.7, carbs: 28, fat: 0.3, category: "主食" },
+            { id: 32, name: "全麦面包", calories: 247, serving: 100, protein: 13.2, carbs: 43.3, fat: 3.2, category: "主食" },
+            { id: 33, name: "白面包", calories: 265, serving: 100, protein: 9, carbs: 49, fat: 3, category: "主食" },
+            { id: 34, name: "面条", calories: 138, serving: 100, protein: 5, carbs: 27, fat: 1, category: "主食" },
+            { id: 35, name: "燕麦", calories: 389, serving: 100, protein: 16.9, carbs: 66.3, fat: 6.9, category: "主食" },
+            { id: 36, name: "玉米", calories: 86, serving: 100, protein: 3.2, carbs: 19, fat: 1.2, category: "主食" },
+            { id: 37, name: "红薯", calories: 86, serving: 100, protein: 1.6, carbs: 20, fat: 0.1, category: "主食" },
+            { id: 38, name: "饺子", calories: 240, serving: 100, protein: 10, carbs: 30, fat: 10, category: "主食" },
+            { id: 39, name: "包子", calories: 227, serving: 100, protein: 7, carbs: 37, fat: 6, category: "主食" },
+            { id: 40, name: "馒头", calories: 221, serving: 100, protein: 7, carbs: 47, fat: 1, category: "主食" },
+            
+            // 乳制品
+            { id: 41, name: "牛奶", calories: 42, serving: 100, protein: 3.4, carbs: 5, fat: 1, category: "乳制品" },
+            { id: 42, name: "酸奶", calories: 59, serving: 100, protein: 1.5, carbs: 3.2, fat: 3.2, category: "乳制品" },
+            { id: 43, name: "奶酪", calories: 328, serving: 100, protein: 25, carbs: 2.4, fat: 23, category: "乳制品" },
+            { id: 44, name: "黄油", calories: 717, serving: 100, protein: 0.9, carbs: 0.1, fat: 81, category: "乳制品" },
+            { id: 45, name: "豆浆", calories: 34, serving: 100, protein: 3, carbs: 1.2, fat: 1.6, category: "饮品" },
+            
+            // 零食类
+            { id: 46, name: "巧克力", calories: 546, serving: 100, protein: 7.7, carbs: 45, fat: 31, category: "零食" },
+            { id: 47, name: "薯片", calories: 536, serving: 100, protein: 7, carbs: 49, fat: 35, category: "零食" },
+            { id: 48, name: "饼干", calories: 486, serving: 100, protein: 8, carbs: 67, fat: 20, category: "零食" },
+            { id: 49, name: "蛋糕", calories: 349, serving: 100, protein: 4.6, carbs: 64, fat: 11, category: "零食" },
+            { id: 50, name: "冰淇淋", calories: 207, serving: 100, protein: 3.5, carbs: 23, fat: 12, category: "零食" },
+            { id: 51, name: "糖果", calories: 387, serving: 100, protein: 0, carbs: 97, fat: 0, category: "零食" },
+            { id: 52, name: "坚果", calories: 573, serving: 100, protein: 20, carbs: 22, fat: 47, category: "零食" },
+            { id: 53, name: "爆米花", calories: 387, serving: 100, protein: 12, carbs: 78, fat: 4.5, category: "零食" },
+            
+            // 全谷物和杂豆 - 基于中国食物成分表2024版
+            { id: 83, name: "糙米", calories: 360, serving: 100, protein: 7.5, carbs: 77.0, fat: 2.0, category: "全谷物", fiber: 3.5, vitaminB1: 0.3, magnesium: 143 },
+            { id: 84, name: "燕麦", calories: 389, serving: 100, protein: 16.9, carbs: 66.3, fat: 6.9, category: "全谷物", fiber: 10.6, betaGlucan: 5.0, magnesium: 177 },
+            { id: 85, name: "全麦面粉", calories: 349, serving: 100, protein: 13.0, carbs: 71.0, fat: 2.5, category: "全谷物", fiber: 10.0, iron: 3.9, magnesium: 126 },
+            { id: 86, name: "藜麦", calories: 368, serving: 100, protein: 14.1, carbs: 64.2, fat: 6.1, category: "全谷物", fiber: 7.0, magnesium: 197, potassium: 563 },
+            { id: 87, name: "小米", calories: 361, serving: 100, protein: 9.0, carbs: 73.0, fat: 3.0, category: "全谷物", fiber: 1.6, iron: 5.1, magnesium: 114 },
+            { id: 88, name: "高粱", calories: 351, serving: 100, protein: 10.4, carbs: 74.8, fat: 3.0, category: "全谷物", fiber: 3.0, iron: 2.7, magnesium: 129 },
+            { id: 89, name: "荞麦", calories: 343, serving: 100, protein: 12.2, carbs: 71.0, fat: 2.0, category: "全谷物", fiber: 10.0, rutin: true, magnesium: 258 },
+            { id: 90, name: "青稞", calories: 339, serving: 100, protein: 11.0, carbs: 75.0, fat: 1.0, category: "全谷物", fiber: 13.0, betaGlucan: 5.2, magnesium: 150 },
+            
+            // 饮品 - 基于中国食物成分表2024版
+            { id: 54, name: "可乐", calories: 42, serving: 100, protein: 0, carbs: 10.6, fat: 0, category: "饮品", sugar: 10.6, sodium: 12 },
+            { id: 55, name: "雪碧", calories: 47, serving: 100, protein: 0, carbs: 11.9, fat: 0, category: "饮品", sugar: 11.9, sodium: 19 },
+            { id: 56, name: "芬达", calories: 43, serving: 100, protein: 0, carbs: 10.9, fat: 0, category: "饮品", sugar: 10.9, sodium: 15 },
+            { id: 57, name: "橙汁", calories: 45, serving: 100, protein: 0.1, carbs: 11.0, fat: 0, category: "饮品", vitaminC: 33.0, sugar: 11.0 },
+            { id: 58, name: "苹果汁", calories: 45, serving: 100, protein: 0.1, carbs: 11.5, fat: 0.1, category: "饮品", vitaminC: 0.5, sugar: 11.5 },
+            { id: 59, name: "葡萄汁", calories: 60, serving: 100, protein: 0.1, carbs: 15.5, fat: 0.1, category: "饮品", vitaminC: 1.0, sugar: 15.5 },
+            { id: 60, name: "胡萝卜汁", calories: 45, serving: 100, protein: 0.9, carbs: 10.6, fat: 0.2, category: "饮品", vitaminA: 685, vitaminC: 9.0 },
+            { id: 61, name: "番茄汁", calories: 17, serving: 100, protein: 0.9, carbs: 3.9, fat: 0.2, category: "饮品", vitaminC: 19.0, lycopene: 12.7 },
+            { id: 62, name: "椰子水", calories: 19, serving: 100, protein: 0.7, carbs: 4.6, fat: 0.2, category: "饮品", potassium: 250, sugar: 2.6 },
+            { id: 63, name: "豆浆", calories: 34, serving: 100, protein: 3.0, carbs: 1.2, fat: 1.6, category: "饮品", calcium: 10, iron: 0.5 },
+            { id: 64, name: "牛奶", calories: 54, serving: 100, protein: 3.4, carbs: 5.0, fat: 3.2, category: "饮品", calcium: 104, vitaminD: 1.3 },
+            { id: 65, name: "酸奶", calories: 59, serving: 100, protein: 1.5, carbs: 3.2, fat: 3.2, category: "饮品", calcium: 110, probiotics: true },
+            { id: 66, name: "咖啡", calories: 2, serving: 100, protein: 0.3, carbs: 0.1, fat: 0.1, category: "饮品", caffeine: 40 },
+            { id: 67, name: "茶", calories: 0, serving: 100, protein: 0, carbs: 0, fat: 0, category: "饮品", caffeine: 25, antioxidants: true },
+            { id: 68, name: "啤酒", calories: 43, serving: 100, protein: 0.5, carbs: 3.5, fat: 0, category: "饮品", alcohol: 4.5 },
+            { id: 69, name: "红酒", calories: 85, serving: 100, protein: 0.1, carbs: 2.6, fat: 0, category: "饮品", alcohol: 12.0, resveratrol: true },
+            { id: 70, name: "白酒", calories: 235, serving: 100, protein: 0, carbs: 0, fat: 0, category: "饮品", alcohol: 45.0 },
+            
+            // 调味品
+            { id: 61, name: "盐", calories: 0, serving: 100, protein: 0, carbs: 0, fat: 0, category: "调味品" },
+            { id: 62, name: "糖", calories: 387, serving: 100, protein: 0, carbs: 99.9, fat: 0, category: "调味品" },
+            { id: 63, name: "酱油", calories: 60, serving: 100, protein: 10, carbs: 5, fat: 0, category: "调味品" },
+            { id: 64, name: "醋", calories: 11, serving: 100, protein: 0.3, carbs: 2.8, fat: 0.1, category: "调味品" },
+            { id: 65, name: "沙拉酱", calories: 427, serving: 100, protein: 0.9, carbs: 6.2, fat: 44, category: "调味品" },
+            
+            // 豆类 - 基于中国食物成分表2024版
+            { id: 71, name: "黄豆", calories: 359, serving: 100, protein: 35.0, carbs: 34.2, fat: 16.0, category: "豆类", fiber: 15.5, calcium: 191, iron: 8.2 },
+            { id: 72, name: "绿豆", calories: 329, serving: 100, protein: 23.0, carbs: 59.0, fat: 1.0, category: "豆类", fiber: 6.4, calcium: 81, iron: 6.5 },
+            { id: 73, name: "红豆", calories: 324, serving: 100, protein: 20.2, carbs: 63.4, fat: 0.6, category: "豆类", fiber: 7.7, calcium: 74, iron: 7.4 },
+            { id: 74, name: "黑豆", calories: 361, serving: 100, protein: 36.0, carbs: 33.0, fat: 15.0, category: "豆类", fiber: 10.2, calcium: 224, iron: 7.0 },
+            { id: 75, name: "豆腐", calories: 76, serving: 100, protein: 8.1, carbs: 1.7, fat: 5.0, category: "豆类", calcium: 350, iron: 5.4, fiber: 0.4 },
+            { id: 76, name: "豆浆", calories: 34, serving: 100, protein: 3.0, carbs: 1.2, fat: 1.6, category: "豆类", calcium: 10, iron: 0.5 },
+            { id: 77, name: "豆腐干", calories: 140, serving: 100, protein: 16.2, carbs: 3.0, fat: 7.8, category: "豆类", calcium: 350, iron: 5.7 },
+            { id: 78, name: "腐竹", calories: 459, serving: 100, protein: 44.6, carbs: 21.0, fat: 25.0, category: "豆类", calcium: 77, iron: 16.5 },
+            { id: 79, name: "豆芽", calories: 47, serving: 100, protein: 4.5, carbs: 3.0, fat: 1.6, category: "豆类", vitaminC: 8.0, fiber: 0.7 },
+            { id: 80, name: "扁豆", calories: 335, serving: 100, protein: 25.0, carbs: 60.0, fat: 1.0, category: "豆类", fiber: 8.5, iron: 7.5 },
+            { id: 81, name: "鹰嘴豆", calories: 364, serving: 100, protein: 20.0, carbs: 61.0, fat: 6.0, category: "豆类", fiber: 17.0, iron: 4.7 },
+            { id: 82, name: "蚕豆", calories: 338, serving: 100, protein: 25.0, carbs: 58.0, fat: 1.0, category: "豆类", fiber: 10.0, iron: 3.8 },
+            
+            // 其他常见食物
+            { id: 71, name: "花生", calories: 567, serving: 100, protein: 25, carbs: 16, fat: 49, category: "坚果" },
+            { id: 72, name: "芝麻", calories: 553, serving: 100, protein: 21, carbs: 23, fat: 47, category: "坚果" },
+            { id: 73, name: "海带", calories: 13, serving: 100, protein: 1.2, carbs: 2.3, fat: 0.1, category: "蔬菜" },
+            { id: 74, name: "紫菜", calories: 231, serving: 100, protein: 26, carbs: 44, fat: 1.7, category: "蔬菜" },
+            { id: 75, name: "木耳", calories: 205, serving: 100, protein: 12, carbs: 65, fat: 1, category: "蔬菜" },
+            { id: 76, name: "银耳", calories: 200, serving: 100, protein: 10, carbs: 67, fat: 1, category: "蔬菜" },
+            { id: 77, name: "蜂蜜", calories: 304, serving: 100, protein: 0.3, carbs: 82, fat: 0.2, category: "调味品" },
+            { id: 78, name: "果酱", calories: 250, serving: 100, protein: 0.3, carbs: 65, fat: 0.1, category: "调味品" },
+            { id: 79, name: "番茄酱", calories: 82, serving: 100, protein: 4.3, carbs: 15, fat: 0.2, category: "调味品" },
+            { id: 80, name: "芥末", calories: 63, serving: 100, protein: 6, carbs: 12, fat: 0.9, category: "调味品" },
+            
+            // 增加更多水果
+            { id: 81, name: "菠萝", calories: 50, serving: 100, protein: 0.5, carbs: 13, fat: 0.1, category: "水果" },
+            { id: 82, name: "橙子", calories: 47, serving: 100, protein: 0.9, carbs: 11.8, fat: 0.1, category: "水果" },
+            { id: 83, name: "柚子", calories: 41, serving: 100, protein: 0.7, carbs: 10.5, fat: 0.1, category: "水果" },
+            { id: 84, name: "柠檬", calories: 30, serving: 100, protein: 1.1, carbs: 9.3, fat: 0.3, category: "水果" },
+            { id: 85, name: "樱桃", calories: 50, serving: 100, protein: 1.1, carbs: 12.8, fat: 0.2, category: "水果" },
+            { id: 86, name: "蓝莓", calories: 57, serving: 100, protein: 0.7, carbs: 14.5, fat: 0.3, category: "水果" },
+            { id: 87, name: "覆盆子", calories: 52, serving: 100, protein: 1.2, carbs: 11.9, fat: 0.7, category: "水果" },
+            { id: 88, name: "黑莓", calories: 43, serving: 100, protein: 1.4, carbs: 9.6, fat: 0.4, category: "水果" },
+            { id: 89, name: "石榴", calories: 83, serving: 100, protein: 1.7, carbs: 18.7, fat: 0.2, category: "水果" },
+            { id: 90, name: "椰子", calories: 354, serving: 100, protein: 3.3, carbs: 15.2, fat: 33.5, category: "水果" },
+            
+            // 增加更多蔬菜
+            { id: 91, name: "芦笋", calories: 20, serving: 100, protein: 2.2, carbs: 3.9, fat: 0.2, category: "蔬菜" },
+            { id: 92, name: " Brussels sprouts", calories: 43, serving: 100, protein: 3.4, carbs: 8.9, fat: 0.4, category: "蔬菜" },
+            { id: 93, name: "卷心菜", calories: 25, serving: 100, protein: 1.3, carbs: 5.8, fat: 0.1, category: "蔬菜" },
+            { id: 94, name: "花椰菜", calories: 34, serving: 100, protein: 2.8, carbs: 6.6, fat: 0.4, category: "蔬菜" },
+            { id: 95, name: "芹菜", calories: 16, serving: 100, protein: 0.7, carbs: 3.1, fat: 0.1, category: "蔬菜" },
+            { id: 96, name: "黄瓜", calories: 15, serving: 100, protein: 0.7, carbs: 3.6, fat: 0.1, category: "蔬菜" },
+            { id: 97, name: "茄子", calories: 25, serving: 100, protein: 1.1, carbs: 5.8, fat: 0.2, category: "蔬菜" },
+            { id: 98, name: "韭菜", calories: 34, serving: 100, protein: 1.5, carbs: 7.2, fat: 0.3, category: "蔬菜" },
+            { id: 99, name: "莴苣", calories: 15, serving: 100, protein: 1.3, carbs: 2.7, fat: 0.2, category: "蔬菜" },
+            { id: 100, name: "蘑菇", calories: 22, serving: 100, protein: 3.1, carbs: 3.3, fat: 0.3, category: "蔬菜" },
+            
+            // 增加更多肉类
+            { id: 101, name: "培根", calories: 541, serving: 100, protein: 22, carbs: 0.6, fat: 52, category: "肉类" },
+            { id: 102, name: "牛肉干", calories: 306, serving: 100, protein: 33, carbs: 1.5, fat: 18, category: "肉类" },
+            { id: 103, name: "鸡肉肠", calories: 212, serving: 100, protein: 12, carbs: 4.5, fat: 17, category: "肉类" },
+            { id: 104, name: "鸭肉", calories: 337, serving: 100, protein: 19, carbs: 0, fat: 28, category: "肉类" },
+            { id: 105, name: "鹅肉", calories: 323, serving: 100, protein: 18, carbs: 0, fat: 27, category: "肉类" },
+            { id: 106, name: "火腿", calories: 245, serving: 100, protein: 18, carbs: 1.2, fat: 19, category: "肉类" },
+            { id: 107, name: "热狗", calories: 250, serving: 100, protein: 10, carbs: 4.9, fat: 23, category: "肉类" },
+            { id: 108, name: "腊肉", calories: 458, serving: 100, protein: 15, carbs: 0, fat: 44, category: "肉类" },
+            { id: 109, name: "香肠", calories: 324, serving: 100, protein: 11, carbs: 2.8, fat: 30, category: "肉类" },
+            { id: 110, name: "午餐肉", calories: 334, serving: 100, protein: 13, carbs: 2.4, fat: 30, category: "肉类" },
+            
+            // 增加更多海鲜
+            { id: 111, name: "鲍鱼", calories: 85, serving: 100, protein: 18, carbs: 1.5, fat: 0.8, category: "海鲜" },
+            { id: 112, name: "鳕鱼", calories: 82, serving: 100, protein: 18.4, carbs: 0, fat: 0.7, category: "海鲜" },
+            { id: 113, name: "螃蟹", calories: 100, serving: 100, protein: 19.4, carbs: 0, fat: 1.6, category: "海鲜" },
+            { id: 114, name: "龙虾", calories: 90, serving: 100, protein: 19, carbs: 0, fat: 1.1, category: "海鲜" },
+            { id: 115, name: "牡蛎", calories: 68, serving: 100, protein: 7, carbs: 4.4, fat: 2.4, category: "海鲜" },
+            { id: 116, name: "扇贝", calories: 74, serving: 100, protein: 13, carbs: 2.6, fat: 1.8, category: "海鲜" },
+            { id: 117, name: "鱿鱼", calories: 75, serving: 100, protein: 15, carbs: 3, fat: 1, category: "海鲜" },
+            { id: 118, name: "章鱼", calories: 82, serving: 100, protein: 16.4, carbs: 2.2, fat: 1.1, category: "海鲜" },
+            { id: 119, name: "虾爬子", calories: 99, serving: 100, protein: 20, carbs: 0, fat: 1.5, category: "海鲜" },
+            { id: 120, name: "海蜇", calories: 36, serving: 100, protein: 6.8, carbs: 3.8, fat: 0.3, category: "海鲜" },
+            
+            // 增加更多主食
+            { id: 121, name: "包子皮", calories: 227, serving: 100, protein: 7, carbs: 37, fat: 6, category: "主食" },
+            { id: 122, name: "饼干", calories: 486, serving: 100, protein: 8, carbs: 67, fat: 20, category: "主食" },
+            { id: 123, name: "蛋糕", calories: 349, serving: 100, protein: 4.6, carbs: 64, fat: 11, category: "主食" },
+            { id: 124, name: "油条", calories: 388, serving: 100, protein: 6.9, carbs: 51, fat: 17, category: "主食" },
+            { id: 125, name: "麻花", calories: 524, serving: 100, protein: 8.3, carbs: 53, fat: 31, category: "主食" },
+            { id: 126, name: "粽子", calories: 180, serving: 100, protein: 3.9, carbs: 36, fat: 2.5, category: "主食" },
+            { id: 127, name: "汤圆", calories: 311, serving: 100, protein: 4.2, carbs: 57, fat: 8.7, category: "主食" },
+            { id: 128, name: "月饼", calories: 424, serving: 100, protein: 8.5, carbs: 50, fat: 23, category: "主食" },
+            { id: 129, name: "年糕", calories: 154, serving: 100, protein: 1.4, carbs: 35, fat: 0.3, category: "主食" },
+            { id: 130, name: "燕麦片", calories: 389, serving: 100, protein: 16.9, carbs: 66.3, fat: 6.9, category: "主食" },
+            
+            // 增加更多零食
+            { id: 131, name: "冰淇淋", calories: 207, serving: 100, protein: 3.5, carbs: 23, fat: 12, category: "零食" },
+            { id: 132, name: "巧克力", calories: 546, serving: 100, protein: 7.7, carbs: 45, fat: 31, category: "零食" },
+            { id: 133, name: "薯片", calories: 536, serving: 100, protein: 7, carbs: 49, fat: 35, category: "零食" },
+            { id: 134, name: "爆米花", calories: 387, serving: 100, protein: 12, carbs: 78, fat: 4.5, category: "零食" },
+            { id: 135, name: "棉花糖", calories: 316, serving: 100, protein: 0, carbs: 81, fat: 0, category: "零食" },
+            { id: 136, name: "果脯", calories: 309, serving: 100, protein: 0.4, carbs: 80, fat: 0.1, category: "零食" },
+            { id: 137, name: "牛肉干", calories: 306, serving: 100, protein: 33, carbs: 1.5, fat: 18, category: "零食" },
+            { id: 138, name: "猪肉脯", calories: 378, serving: 100, protein: 35, carbs: 10, fat: 23, category: "零食" },
+            { id: 139, name: "话梅", calories: 135, serving: 100, protein: 0.7, carbs: 35, fat: 0.1, category: "零食" },
+            { id: 140, name: "瓜子", calories: 597, serving: 100, protein: 23.1, carbs: 16.7, fat: 53.4, category: "零食" },
+            
+            // 增加油炸食品
+            { id: 151, name: "炸鸡", calories: 279, serving: 100, protein: 14.6, carbs: 11.2, fat: 17.3, category: "油炸食品", sodium: 520, cholesterol: 70 },
+            { id: 152, name: "炸薯条", calories: 312, serving: 100, protein: 3.4, carbs: 43.7, fat: 15.5, category: "油炸食品", sodium: 350, potassium: 465 },
+            { id: 153, name: "炸鱼", calories: 241, serving: 100, protein: 18.5, carbs: 10.2, fat: 13.8, category: "油炸食品", omega3: 0.8, vitaminD: 1.2 },
+            { id: 154, name: "炸茄盒", calories: 220, serving: 100, protein: 4.5, carbs: 25.6, fat: 12.3, category: "油炸食品", fiber: 2.1, vitaminC: 3.2 },
+            { id: 155, name: "炸藕盒", calories: 245, serving: 100, protein: 5.2, carbs: 28.7, fat: 13.5, category: "油炸食品", fiber: 1.8, potassium: 210 },
+            { id: 156, name: "炸花生米", calories: 583, serving: 100, protein: 23.1, carbs: 16.2, fat: 47.1, category: "油炸食品", fiber: 6.3, protein: 23.1 },
+            { id: 157, name: "炸素丸子", calories: 280, serving: 100, protein: 6.8, carbs: 32.4, fat: 15.2, category: "油炸食品", fiber: 3.5, iron: 1.8 },
+            { id: 158, name: "油条", calories: 388, serving: 100, protein: 6.9, carbs: 51.0, fat: 17.6, category: "油炸食品", sodium: 585, thiamine: 0.1 },
+            { id: 159, name: "油饼", calories: 403, serving: 100, protein: 7.9, carbs: 42.4, fat: 22.9, category: "油炸食品", sodium: 720, iron: 2.1 },
+            { id: 160, name: "炸春卷", calories: 285, serving: 100, protein: 4.8, carbs: 30.2, fat: 16.8, category: "油炸食品", fiber: 1.5, vitaminA: 35 },
+            { id: 161, name: "炸鸡翅", calories: 290, serving: 100, protein: 16.5, carbs: 8.1, fat: 20.5, category: "油炸食品", sodium: 590, cholesterol: 75 },
+            { id: 162, name: "炸鸡腿", calories: 285, serving: 100, protein: 17.2, carbs: 9.3, fat: 19.8, category: "油炸食品", sodium: 540, potassium: 230 },
+            { id: 163, name: "炸猪排", calories: 320, serving: 100, protein: 18.6, carbs: 15.2, fat: 21.5, category: "油炸食品", sodium: 620, iron: 1.5 },
+            { id: 164, name: "炸鱿鱼圈", calories: 265, serving: 100, protein: 15.8, carbs: 18.7, fat: 14.2, category: "油炸食品", protein: 15.8, selenium: 35.2 },
+            { id: 165, name: "炸虾", calories: 240, serving: 100, protein: 22.5, carbs: 12.3, fat: 11.8, category: "油炸食品", protein: 22.5, phosphorus: 180 },
+            { id: 166, name: "炸豆腐", calories: 210, serving: 100, protein: 8.5, carbs: 5.6, fat: 17.2, category: "油炸食品", calcium: 150, iron: 2.8 },
+            { id: 167, name: "炸馒头片", calories: 260, serving: 100, protein: 6.2, carbs: 38.5, fat: 10.2, category: "油炸食品", sodium: 450, thiamine: 0.2 },
+            { id: 168, name: "炸南瓜饼", calories: 255, serving: 100, protein: 3.2, carbs: 32.6, fat: 13.8, category: "油炸食品", fiber: 1.8, vitaminA: 420 },
+            { id: 169, name: "炸汤圆", calories: 330, serving: 100, protein: 4.5, carbs: 48.2, fat: 14.5, category: "油炸食品", sugar: 18.5, fiber: 0.8 },
+            { id: 170, name: "炸麻花", calories: 524, serving: 100, protein: 8.3, carbs: 53.0, fat: 31.0, category: "油炸食品", sodium: 780, iron: 3.2 },
+            
+            // 增加更多饮品
+            { id: 141, name: "可乐", calories: 42, serving: 100, protein: 0, carbs: 10.6, fat: 0, category: "饮品" },
+            { id: 142, name: "雪碧", calories: 47, serving: 100, protein: 0, carbs: 11.9, fat: 0, category: "饮品" },
+            { id: 143, name: "芬达", calories: 43, serving: 100, protein: 0, carbs: 10.9, fat: 0, category: "饮品" },
+            { id: 144, name: "橙汁", calories: 45, serving: 100, protein: 0.1, carbs: 11, fat: 0, category: "饮品" },
+            { id: 145, name: "苹果汁", calories: 45, serving: 100, protein: 0.1, carbs: 11.5, fat: 0.1, category: "饮品" },
+            { id: 146, name: "葡萄汁", calories: 60, serving: 100, protein: 0.1, carbs: 15.5, fat: 0.1, category: "饮品" },
+            { id: 147, name: "胡萝卜汁", calories: 45, serving: 100, protein: 0.9, carbs: 10.6, fat: 0.2, category: "饮品" },
+            { id: 148, name: "番茄汁", calories: 17, serving: 100, protein: 0.9, carbs: 3.9, fat: 0.2, category: "饮品" },
+            { id: 149, name: "椰子水", calories: 19, serving: 100, protein: 0.7, carbs: 4.6, fat: 0.2, category: "饮品" },
+            { id: 150, name: "豆浆", calories: 34, serving: 100, protein: 3, carbs: 1.2, fat: 1.6, category: "饮品" }
+        ],
+        
+        // 获取今日日期字符串
+        getTodayString() {
+            const today = new Date();
+            return today.toISOString().split('T')[0];
+        },
+        
+        // 获取今日打卡记录
+        getTodayCheckin() {
+            const today = this.getTodayString();
+            let checkin = this.checkins.find(c => c.date === today);
+            if (!checkin) {
+                checkin = {
+                    date: today,
+                    exercises: [],
+                    completed: false
+                };
+                this.checkins.push(checkin);
+            }
+            return checkin;
+        },
+        
+        // 获取今日食物记录
+        getTodayFoodRecord() {
+            const today = this.getTodayString();
+            let record = this.foodRecords.find(r => r.date === today);
+            if (!record) {
+                record = {
+                    date: today,
+                    meals: []
+                };
+                this.foodRecords.push(record);
+            }
+            return record;
+        },
+        
+        // 保存数据到localStorage
+        saveData() {
+            localStorage.setItem('fitnessAppData', JSON.stringify({
+                user: this.user,
+                checkins: this.checkins,
+                foodRecords: this.foodRecords
+            }));
+        },
+        
+        // 从localStorage加载数据
+        loadData() {
+            const savedData = localStorage.getItem('fitnessAppData');
+            if (savedData) {
+                const parsedData = JSON.parse(savedData);
+                this.user = parsedData.user || this.user;
+                this.checkins = parsedData.checkins || [];
+                this.foodRecords = parsedData.foodRecords || [];
+            }
+        },
+        
+        // 计算连续打卡天数
+        calculateStreakDays() {
+            if (this.checkins.length === 0) return 0;
+            
+            // 按日期排序
+            const sortedCheckins = [...this.checkins].sort((a, b) => 
+                new Date(b.date) - new Date(a.date)
+            );
+            
+            let streak = 0;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            for (let i = 0; i < sortedCheckins.length; i++) {
+                const checkinDate = new Date(sortedCheckins[i].date);
+                checkinDate.setHours(0, 0, 0, 0);
+                
+                const expectedDate = new Date(today);
+                expectedDate.setDate(today.getDate() - i);
+                
+                if (checkinDate.getTime() === expectedDate.getTime() && sortedCheckins[i].completed) {
+                    streak++;
+                } else {
+                    break;
+                }
+            }
+            
+            return streak;
+        },
+        
+        // 计算本周统计数据
+        calculateWeeklyStats() {
+            const today = new Date();
+            const weekStart = new Date(today);
+            weekStart.setDate(today.getDate() - today.getDay());
+            weekStart.setHours(0, 0, 0, 0);
+            
+            const weekEnd = new Date(weekStart);
+            weekEnd.setDate(weekStart.getDate() + 6);
+            weekEnd.setHours(23, 59, 59, 999);
+            
+            const weekCheckins = this.checkins.filter(c => {
+                const checkinDate = new Date(c.date);
+                return checkinDate >= weekStart && checkinDate <= weekEnd;
+            });
+            
+            const completedDays = weekCheckins.filter(c => c.completed).length;
+            const totalDuration = weekCheckins.reduce((sum, c) => {
+                return sum + c.exercises.reduce((exSum, ex) => exSum + ex.duration, 0);
+            }, 0);
+            
+            const totalCalories = weekCheckins.reduce((sum, c) => {
+                return sum + c.exercises.reduce((exSum, ex) => exSum + ex.calories, 0);
+            }, 0);
+            
+            return {
+                completedDays,
+                totalDuration,
+                totalCalories
+            };
+        },
+        
+        // 获取智能建议
+        getAISuggestions() {
+            const todayCheckin = this.getTodayCheckin();
+            const todayFood = this.getTodayFoodRecord();
+            const weeklyStats = this.calculateWeeklyStats();
+            const streakDays = this.calculateStreakDays();
+            
+            const suggestions = [];
+            
+            // 基于打卡情况的建议
+            if (!todayCheckin.completed) {
+                suggestions.push("今天还没有完成打卡，快去运动吧！");
+            } else if (todayCheckin.exercises.length === 0) {
+                suggestions.push("你已完成打卡，但还没有记录运动数据，记得添加哦！");
+            }
+            
+            // 基于运动频率的建议
+            if (weeklyStats.completedDays < 3) {
+                suggestions.push("本周运动频率较低，建议增加运动次数，保持每周至少3-5次运动。");
+            } else if (weeklyStats.completedDays >= 5) {
+                suggestions.push("本周运动频率很好，继续保持！");
+            }
+            
+            // 基于连续打卡的建议
+            if (streakDays >= 7) {
+                suggestions.push(`太棒了！你已经连续打卡${streakDays}天，继续保持这个好习惯！`);
+            } else if (streakDays >= 3) {
+                suggestions.push(`不错！你已经连续打卡${streakDays}天，再坚持几天就能达到一周了！`);
+            }
+            
+            // 基于食物摄入的建议
+            if (todayFood.meals.length > 0) {
+                const totalCalories = todayFood.meals.reduce((sum, meal) => {
+                    return sum + meal.foods.reduce((foodSum, food) => {
+                        return foodSum + food.calories;
+                    }, 0);
+                }, 0);
+                
+                if (totalCalories > this.user.dailyCalorieGoal * 0.8 && totalCalories < this.user.dailyCalorieGoal * 1.2) {
+                    suggestions.push(`今日热量摄入${totalCalories}卡路里，接近目标值，饮食控制得不错！`);
+                } else if (totalCalories > this.user.dailyCalorieGoal * 1.2) {
+                    suggestions.push(`今日热量摄入${totalCalories}卡路里，超出目标较多，明天可以适当减少摄入量。`);
+                } else if (totalCalories < this.user.dailyCalorieGoal * 0.6) {
+                    suggestions.push(`今日热量摄入${totalCalories}卡路里，低于目标较多，确保摄入足够的营养。`);
+                }
+            }
+            
+            // 如果没有具体建议，给出通用建议
+            if (suggestions.length === 0) {
+                suggestions.push("坚持健身和健康饮食，你正在朝着目标前进！");
+                suggestions.push("记得保持充足的水分摄入和良好的睡眠。");
+            }
+            
+            return suggestions;
+        }
+    };
+
+    // DOM 元素
+    const elements = {
+        // 页面
+        pages: {
+            checkin: document.getElementById('checkin-page'),
+            food: document.getElementById('food-page'),
+            stats: document.getElementById('stats-page')
+        },
+        
+        // 导航按钮
+        navButtons: document.querySelectorAll('.nav-button'),
+        
+        // 打卡页面元素
+        checkin: {
+            statusText: document.getElementById('checkin-status-text'),
+            statusBadge: document.getElementById('checkin-status-badge'),
+            checkinButton: document.getElementById('checkin-button'),
+            exerciseTypes: document.getElementById('exercise-types'),
+            exerciseDetails: document.getElementById('exercise-details'),
+            exerciseDuration: document.getElementById('exercise-duration'),
+            exerciseCalories: document.getElementById('exercise-calories'),
+            exerciseNotes: document.getElementById('exercise-notes'),
+            cancelExercise: document.getElementById('cancel-exercise'),
+            saveExercise: document.getElementById('save-exercise'),
+            exercisesList: document.getElementById('exercises-list')
+        },
+        
+        // 食物页面元素
+        food: {
+            searchInput: document.getElementById('food-search'),
+            searchButton: document.getElementById('search-food-button'),
+            searchResults: document.getElementById('food-search-results'),
+            resultsList: document.getElementById('food-results-list'),
+            foodDetails: document.getElementById('food-details'),
+            foodName: document.getElementById('food-name'),
+            foodCalories: document.getElementById('food-calories'),
+            foodServing: document.getElementById('food-serving'),
+            foodProtein: document.getElementById('food-protein'),
+            foodCarbs: document.getElementById('food-carbs'),
+            foodQuantity: document.getElementById('food-quantity'),
+            closeFoodDetails: document.getElementById('close-food-details'),
+            addFood: document.getElementById('add-food'),
+            foodsList: document.getElementById('foods-list'),
+            totalCalories: document.getElementById('total-calories')
+        },
+        
+        // 统计页面元素
+        stats: {
+            weeklyCheckins: document.getElementById('weekly-checkins'),
+            weeklyDuration: document.getElementById('weekly-duration'),
+            weeklyCalories: document.getElementById('weekly-calories'),
+            streakDays: document.getElementById('streak-days'),
+            checkinsChart: document.getElementById('checkins-chart'),
+            caloriesChart: document.getElementById('calories-chart'),
+            aiSuggestions: document.getElementById('ai-suggestions')
+        },
+        
+        // 模态框
+        modal: {
+            container: document.getElementById('modal'),
+            title: document.getElementById('modal-title'),
+            content: document.getElementById('modal-content'),
+            closeButton: document.getElementById('close-modal'),
+            cancelButton: document.getElementById('modal-cancel'),
+            confirmButton: document.getElementById('modal-confirm')
+        },
+        
+        // 其他
+        currentDate: document.getElementById('current-date'),
+        userProfile: document.getElementById('user-profile')
+    };
+
+    // 应用逻辑
+    const App = {
+        // 当前选中的运动类型
+        selectedExerciseType: null,
+        
+        // 当前选中的食物
+        selectedFood: null,
+        
+        // 图表实例
+        charts: {
+            checkins: null,
+            calories: null
+        },
+        
+        // 初始化应用
+        init() {
+            // 加载数据
+            AppData.loadData();
+            
+            // 设置当前日期
+            this.setCurrentDate();
+            
+            // 初始化页面
+            this.initCheckinPage();
+            this.initFoodPage();
+            this.initStatsPage();
+            
+            
+            // 设置导航事件
+            this.setupNavigation();
+            
+            // 设置模态框事件
+            this.setupModal();
+            
+            // 设置用户资料事件
+            this.setupUserProfile();
+        },
+        
+        // 设置当前日期
+        setCurrentDate() {
+            const now = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+            elements.currentDate.textContent = now.toLocaleDateString('zh-CN', options);
+        },
+        
+        // 初始化打卡页面
+        initCheckinPage() {
+            const todayCheckin = AppData.getTodayCheckin();
+            this.updateCheckinStatus(todayCheckin);
+            this.renderExercisesList();
+            
+            // 打卡按钮事件
+            elements.checkin.checkinButton.addEventListener('click', () => {
+                const todayCheckin = AppData.getTodayCheckin();
+                if (!todayCheckin.completed) {
+                    todayCheckin.completed = true;
+                    AppData.saveData();
+                    this.updateCheckinStatus(todayCheckin);
+                    this.showModal('打卡成功', '恭喜你完成了今日打卡！坚持就是胜利！', () => {});
+                }
+            });
+            
+            // 运动类型选择事件
+            document.querySelectorAll('.exercise-type').forEach(type => {
+                type.addEventListener('click', () => {
+                    const exerciseType = type.dataset.type;
+                    this.selectExerciseType(exerciseType);
+                });
+            });
+            
+            // 设置可编辑文本功能
+            this.setupEditableText();
+            
+            // 取消运动事件
+            elements.checkin.cancelExercise.addEventListener('click', () => {
+                this.cancelExercise();
+            });
+            
+            // 保存运动事件
+            elements.checkin.saveExercise.addEventListener('click', () => {
+                this.saveExercise();
+            });
+        },
+        
+        // 更新打卡状态
+        updateCheckinStatus(checkin) {
+            if (checkin.completed) {
+                elements.checkin.statusText.textContent = '已完成今日打卡';
+                elements.checkin.statusBadge.textContent = '已完成';
+                elements.checkin.statusBadge.className = 'px-4 py-2 rounded-full bg-green-100 text-green-700 font-medium';
+                elements.checkin.checkinButton.textContent = '今日已打卡';
+                elements.checkin.checkinButton.disabled = true;
+                elements.checkin.checkinButton.className = 'w-full py-3 bg-gray-400 text-white rounded-lg font-medium cursor-not-allowed';
+            } else {
+                elements.checkin.statusText.textContent = '还未完成今日打卡';
+                elements.checkin.statusBadge.textContent = '未完成';
+                elements.checkin.statusBadge.className = 'px-4 py-2 rounded-full bg-gray-200 text-gray-700 font-medium';
+                elements.checkin.checkinButton.textContent = '开始打卡';
+                elements.checkin.checkinButton.disabled = false;
+                elements.checkin.checkinButton.className = 'w-full py-3 bg-primary text-white rounded-lg font-medium btn-shadow hover:bg-blue-600 transition-colors';
+            }
+        },
+        
+        // 选择运动类型
+        selectExerciseType(type) {
+            this.selectedExerciseType = type;
+            const exerciseInfo = AppData.exerciseTypes[type];
+            
+            // 显示运动详情表单
+            elements.checkin.exerciseDetails.classList.remove('hidden');
+            
+            // 计算估计消耗热量
+            const duration = elements.checkin.exerciseDuration.value || 30;
+            
+            if (exerciseInfo.met) {
+                // 使用MET值计算（使用用户体重）
+                const weight = AppData.user.weight || 65; // 用户体重或默认65kg
+                const estimatedCalories = Math.round(exerciseInfo.met * weight * (duration / 60) * 1.05);
+                elements.checkin.exerciseCalories.value = estimatedCalories;
+            } else if (exerciseInfo.caloriesPerMinute) {
+                // 使用每分钟卡路里计算
+                const estimatedCalories = duration * exerciseInfo.caloriesPerMinute;
+                elements.checkin.exerciseCalories.value = estimatedCalories;
+            }
+            
+            // 滚动到表单
+            elements.checkin.exerciseDetails.scrollIntoView({ behavior: 'smooth' });
+        },
+        
+        // 取消运动
+        cancelExercise() {
+            this.selectedExerciseType = null;
+            elements.checkin.exerciseDetails.classList.add('hidden');
+            elements.checkin.exerciseDuration.value = '';
+            elements.checkin.exerciseCalories.value = '';
+            elements.checkin.exerciseNotes.value = '';
+        },
+        
+        // 保存运动
+        saveExercise() {
+            if (!this.selectedExerciseType) return;
+            
+            const duration = parseInt(elements.checkin.exerciseDuration.value);
+            const calories = parseInt(elements.checkin.exerciseCalories.value);
+            const notes = elements.checkin.exerciseNotes.value;
+            
+            if (!duration || !calories) {
+                this.showModal('输入错误', '请输入有效的运动时长和消耗热量', () => {});
+                return;
+            }
+            
+            const todayCheckin = AppData.getTodayCheckin();
+            const exercise = {
+                type: this.selectedExerciseType,
+                name: AppData.exerciseTypes[this.selectedExerciseType].name,
+                duration,
+                calories,
+                notes
+            };
+            
+            todayCheckin.exercises.push(exercise);
+            todayCheckin.completed = true;
+            
+            AppData.saveData();
+            this.updateCheckinStatus(todayCheckin);
+            this.renderExercisesList();
+            this.cancelExercise();
+        },
+        
+        // 渲染运动列表
+        renderExercisesList() {
+            const todayCheckin = AppData.getTodayCheckin();
+            const exercises = todayCheckin.exercises;
+            
+            if (exercises.length === 0) {
+                elements.checkin.exercisesList.innerHTML = '<p class="text-gray-500 text-center py-4">暂无运动记录</p>';
+                return;
+            }
+            
+            let html = '';
+            exercises.forEach((exercise, index) => {
+                html += `
+                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                        <div>
+                            <p class="font-medium">${exercise.name}</p>
+                            <p class="text-sm text-gray-600">${exercise.duration} 分钟 | ${exercise.calories} 卡路里</p>
+                            ${exercise.notes ? `<p class="text-sm text-gray-500">${exercise.notes}</p>` : ''}
+                        </div>
+                        <button class="delete-exercise text-red-500 hover:text-red-700" data-index="${index}">
+                            <i class="fa fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+            });
+            
+            elements.checkin.exercisesList.innerHTML = html;
+            
+            // 添加删除事件
+            document.querySelectorAll('.delete-exercise').forEach(button => {
+                button.addEventListener('click', () => {
+                    const index = parseInt(button.dataset.index);
+                    this.deleteExercise(index);
+                });
+            });
+        },
+        
+        // 删除运动
+        deleteExercise(index) {
+            const todayCheckin = AppData.getTodayCheckin();
+            todayCheckin.exercises.splice(index, 1);
+            
+            // 如果没有运动记录，将打卡状态设为未完成
+            if (todayCheckin.exercises.length === 0) {
+                todayCheckin.completed = false;
+            }
+            
+            AppData.saveData();
+            this.updateCheckinStatus(todayCheckin);
+            this.renderExercisesList();
+        },
+        
+        // 初始化食物页面
+        initFoodPage() {
+            this.renderFoodsList();
+            
+            // 搜索按钮事件
+            elements.food.searchButton.addEventListener('click', () => {
+                this.searchFood();
+            });
+            
+            // 搜索输入回车事件
+            elements.food.searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    this.searchFood();
+                }
+            });
+            
+            // 关闭食物详情事件
+            elements.food.closeFoodDetails.addEventListener('click', () => {
+                elements.food.foodDetails.classList.add('hidden');
+                this.selectedFood = null;
+            });
+            
+            // 添加食物事件
+            elements.food.addFood.addEventListener('click', () => {
+                this.addFood();
+            });
+        },
+        
+        // 搜索食物
+        searchFood() {
+            const query = elements.food.searchInput.value.trim().toLowerCase();
+            if (!query) return;
+            
+            // 搜索名称和类别
+            const results = AppData.foodDatabase.filter(food => 
+                food.name.toLowerCase().includes(query) || 
+                (food.category && food.category.toLowerCase().includes(query))
+            );
+            
+            elements.food.searchResults.classList.remove('hidden');
+            
+            if (results.length === 0) {
+                elements.food.resultsList.innerHTML = '<p class="text-gray-500 text-center py-4">未找到匹配的食物</p>';
+                return;
+            }
+            
+            // 按类别分组
+            const groupedResults = results.reduce((groups, food) => {
+                const category = food.category || '其他';
+                if (!groups[category]) {
+                    groups[category] = [];
+                }
+                groups[category].push(food);
+                return groups;
+            }, {});
+            
+            let html = '';
+            
+            // 先显示完全匹配的结果
+            const exactMatches = results.filter(food => 
+                food.name.toLowerCase() === query
+            );
+            
+            if (exactMatches.length > 0) {
+                html += '<p class="font-medium text-gray-700 mb-2">精确匹配</p>';
+                exactMatches.forEach(food => {
+                    html += this.createFoodItemHTML(food);
+                });
+            }
+            
+            // 显示分类结果
+            Object.keys(groupedResults).forEach(category => {
+                // 跳过已经在精确匹配中显示的食物
+                const categoryFoods = groupedResults[category].filter(food => 
+                    !exactMatches.some(exact => exact.id === food.id)
+                );
+                
+                if (categoryFoods.length > 0) {
+                    html += `<p class="font-medium text-gray-700 mb-2 mt-4">${category}</p>`;
+                    categoryFoods.forEach(food => {
+                        html += this.createFoodItemHTML(food);
+                    });
+                }
+            });
+            
+            elements.food.resultsList.innerHTML = html;
+            
+            // 添加食物点击事件
+            document.querySelectorAll('.food-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const foodId = parseInt(item.dataset.id);
+                    this.showFoodDetails(foodId);
+                });
+            });
+        },
+        
+        // 创建食物项HTML
+        createFoodItemHTML(food) {
+            return `
+                <div class="food-item flex justify-between items-center p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors" data-id="${food.id}">
+                    <div>
+                        <div class="flex items-center">
+                            <p class="font-medium">${food.name}</p>
+                            ${food.category ? `<span class="ml-2 px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full text-xs">${food.category}</span>` : ''}
+                        </div>
+                        <p class="text-sm text-gray-600">${food.calories} 卡路里/100克</p>
+                    </div>
+                    <i class="fa fa-chevron-right text-gray-400"></i>
+                </div>
+            `;
+        },
+        
+        // 显示食物详情
+        showFoodDetails(foodId) {
+            const food = AppData.foodDatabase.find(f => f.id === foodId);
+            if (!food) return;
+            
+            this.selectedFood = food;
+            
+            // 显示食物名称和分类
+            let nameHTML = food.name;
+            if (food.category) {
+                nameHTML += `<span class="ml-2 px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full text-xs">${food.category}</span>`;
+            }
+            elements.food.foodName.innerHTML = nameHTML;
+            
+            elements.food.foodCalories.textContent = `${food.calories} 卡路里`;
+            elements.food.foodServing.textContent = `${food.serving} 克`;
+            elements.food.foodProtein.textContent = `${food.protein} 克`;
+            elements.food.foodCarbs.textContent = `${food.carbs} 克`;
+            
+            // 如果有脂肪数据，显示它
+            if (food.fat !== undefined) {
+                const fatElement = document.getElementById('food-fat');
+                if (fatElement) {
+                    fatElement.textContent = `${food.fat} 克`;
+                } else {
+                    // 如果不存在脂肪元素，创建它
+                    const carbsElement = elements.food.foodCarbs.parentElement;
+                    const fatHTML = `
+                        <div class="bg-gray-100 rounded-lg p-3 text-center">
+                            <p class="text-gray-600 text-sm">脂肪</p>
+                            <p id="food-fat" class="text-xl font-semibold">${food.fat} 克</p>
+                        </div>
+                    `;
+                    carbsElement.insertAdjacentHTML('afterend', fatHTML);
+                }
+            }
+            
+            elements.food.foodQuantity.value = 100;
+            
+            elements.food.searchResults.classList.add('hidden');
+            elements.food.foodDetails.classList.remove('hidden');
+        },
+        
+        // 添加食物
+        addFood() {
+            if (!this.selectedFood) return;
+            
+            const quantity = parseInt(elements.food.foodQuantity.value);
+            if (!quantity || quantity <= 0) {
+                this.showModal('输入错误', '请输入有效的摄入量', () => {});
+                return;
+            }
+            
+            const todayFood = AppData.getTodayFoodRecord();
+            
+            // 计算实际营养成分
+            const ratio = quantity / this.selectedFood.serving;
+            const actualCalories = Math.round(this.selectedFood.calories * ratio);
+            const actualProtein = Math.round(this.selectedFood.protein * ratio * 10) / 10;
+            const actualCarbs = Math.round(this.selectedFood.carbs * ratio * 10) / 10;
+            const actualFat = Math.round(this.selectedFood.fat * ratio * 10) / 10;
+            
+            const foodItem = {
+                id: this.selectedFood.id,
+                name: this.selectedFood.name,
+                quantity,
+                calories: actualCalories,
+                protein: actualProtein,
+                carbs: actualCarbs,
+                fat: actualFat
+            };
+            
+            // 如果没有当前餐次，创建一个
+            if (todayFood.meals.length === 0) {
+                todayFood.meals.push({
+                    type: this.getCurrentMealType(),
+                    foods: []
+                });
+            }
+            
+            // 添加到最近的餐次
+            todayFood.meals[todayFood.meals.length - 1].foods.push(foodItem);
+            
+            AppData.saveData();
+            this.renderFoodsList();
+            
+            elements.food.foodDetails.classList.add('hidden');
+            elements.food.searchInput.value = '';
+            this.selectedFood = null;
+        },
+        
+        // 获取当前餐次类型
+        getCurrentMealType() {
+            const hour = new Date().getHours();
+            if (hour < 11) return '早餐';
+            if (hour < 14) return '午餐';
+            if (hour < 18) return '下午茶';
+            return '晚餐';
+        },
+        
+        // 渲染食物列表
+        renderFoodsList() {
+            const todayFood = AppData.getTodayFoodRecord();
+            
+            if (todayFood.meals.length === 0) {
+                elements.food.foodsList.innerHTML = '<p class="text-gray-500 text-center py-4">暂无食物记录</p>';
+                elements.food.totalCalories.textContent = '0';
+                return;
+            }
+            
+            let html = '';
+            let totalCalories = 0;
+            
+            todayFood.meals.forEach(meal => {
+                html += `<p class="font-medium text-gray-700 mb-2">${meal.type}</p>`;
+                
+                meal.foods.forEach((food, index) => {
+                    totalCalories += food.calories;
+                    
+                    html += `
+                        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg mb-2">
+                            <div>
+                                <p class="font-medium">${food.name}</p>
+                                <p class="text-sm text-gray-600">${food.quantity} 克 | ${food.calories} 卡路里</p>
+                                <p class="text-sm text-gray-500">蛋白质: ${food.protein}g | 碳水: ${food.carbs}g</p>
+                            </div>
+                            <button class="delete-food text-red-500 hover:text-red-700" data-meal-index="${todayFood.meals.indexOf(meal)}" data-food-index="${index}">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                });
+            });
+            
+            elements.food.foodsList.innerHTML = html;
+            elements.food.totalCalories.textContent = totalCalories;
+            
+            // 添加删除事件
+            document.querySelectorAll('.delete-food').forEach(button => {
+                button.addEventListener('click', () => {
+                    const mealIndex = parseInt(button.dataset.mealIndex);
+                    const foodIndex = parseInt(button.dataset.foodIndex);
+                    this.deleteFood(mealIndex, foodIndex);
+                });
+            });
+        },
+        
+        // 删除食物
+        deleteFood(mealIndex, foodIndex) {
+            const todayFood = AppData.getTodayFoodRecord();
+            todayFood.meals[mealIndex].foods.splice(foodIndex, 1);
+            
+            // 如果餐次没有食物，删除该餐次
+            if (todayFood.meals[mealIndex].foods.length === 0) {
+                todayFood.meals.splice(mealIndex, 1);
+            }
+            
+            AppData.saveData();
+            this.renderFoodsList();
+        },
+        
+        // 初始化统计页面
+        initStatsPage() {
+            this.updateWeeklyStats();
+            this.renderCheckinsChart();
+            this.renderCaloriesChart();
+            this.renderAISuggestions();
+        },
+        
+        // 更新周统计数据
+        updateWeeklyStats() {
+            const weeklyStats = AppData.calculateWeeklyStats();
+            const streakDays = AppData.calculateStreakDays();
+            
+            elements.stats.weeklyCheckins.textContent = `${weeklyStats.completedDays}/7 天`;
+            elements.stats.weeklyDuration.textContent = `${weeklyStats.totalDuration} 分钟`;
+            elements.stats.weeklyCalories.textContent = `${weeklyStats.totalCalories} 卡路里`;
+            elements.stats.streakDays.textContent = `${streakDays} 天`;
+        },
+        
+        // 渲染打卡图表
+        renderCheckinsChart() {
+            const ctx = elements.stats.checkinsChart.getContext('2d');
+            
+            // 获取过去7天的日期
+            const dates = [];
+            const checkins = [];
+            
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateString = date.toISOString().split('T')[0];
+                const dayName = date.toLocaleDateString('zh-CN', { weekday: 'short' });
+                
+                dates.push(dayName);
+                
+                const checkin = AppData.checkins.find(c => c.date === dateString);
+                checkins.push(checkin && checkin.completed ? 1 : 0);
+            }
+            
+            // 销毁旧图表
+            if (this.charts.checkins) {
+                this.charts.checkins.destroy();
+            }
+            
+            // 创建新图表
+            this.charts.checkins = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: dates,
+                    datasets: [{
+                        label: '打卡情况',
+                        data: checkins,
+                        backgroundColor: checkins.map(val => val ? '#3B82F6' : '#E5E7EB'),
+                        borderColor: checkins.map(val => val ? '#2563EB' : '#D1D5DB'),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 1,
+                            ticks: {
+                                stepSize: 1,
+                                callback: function(value) {
+                                    return value === 1 ? '已打卡' : '未打卡';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        },
+        
+        // 渲染热量图表
+        renderCaloriesChart() {
+            const ctx = elements.stats.caloriesChart.getContext('2d');
+            
+            // 获取过去7天的日期
+            const dates = [];
+            const caloriesBurned = [];
+            const caloriesConsumed = [];
+            
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateString = date.toISOString().split('T')[0];
+                const dayName = date.toLocaleDateString('zh-CN', { weekday: 'short' });
+                
+                dates.push(dayName);
+                
+                // 计算消耗的热量
+                const checkin = AppData.checkins.find(c => c.date === dateString);
+                const burned = checkin ? checkin.exercises.reduce((sum, ex) => sum + ex.calories, 0) : 0;
+                caloriesBurned.push(burned);
+                
+                // 计算摄入的热量
+                const foodRecord = AppData.foodRecords.find(r => r.date === dateString);
+                const consumed = foodRecord ? foodRecord.meals.reduce((sum, meal) => {
+                    return sum + meal.foods.reduce((foodSum, food) => foodSum + food.calories, 0);
+                }, 0) : 0;
+                caloriesConsumed.push(consumed);
+            }
+            
+            // 销毁旧图表
+            if (this.charts.calories) {
+                this.charts.calories.destroy();
+            }
+            
+            // 创建新图表
+            this.charts.calories = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: [
+                        {
+                            label: '消耗热量',
+                            data: caloriesBurned,
+                            borderColor: '#10B981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: '摄入热量',
+                            data: caloriesConsumed,
+                            borderColor: '#F59E0B',
+                            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        },
+        
+        // 渲染智能建议
+        renderAISuggestions() {
+            const suggestions = AppData.getAISuggestions();
+            
+            if (suggestions.length === 0) {
+                elements.stats.aiSuggestions.innerHTML = '<p class="text-gray-500 text-center py-4">暂无建议，继续记录数据以获取个性化建议</p>';
+                return;
+            }
+            
+            let html = '';
+            suggestions.forEach(suggestion => {
+                html += `
+                    <div class="p-3 bg-blue-50 rounded-lg border-l-4 border-primary">
+                        <p>${suggestion}</p>
+                    </div>
+                `;
+            });
+            
+            elements.stats.aiSuggestions.innerHTML = html;
+        },
+        
+        // 设置导航事件
+        setupNavigation() {
+            elements.navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const pageId = button.dataset.page;
+                    this.navigateTo(pageId);
+                });
+            });
+        },
+        
+        // 导航到页面
+        navigateTo(pageId) {
+            // 更新导航按钮状态
+            elements.navButtons.forEach(button => {
+                if (button.dataset.page === pageId) {
+                    button.classList.add('active', 'text-primary');
+                } else {
+                    button.classList.remove('active', 'text-primary');
+                }
+            });
+            
+            // 显示对应页面
+            Object.values(elements.pages).forEach(page => {
+                page.classList.add('hidden');
+            });
+            
+            // 确保页面元素存在
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.remove('hidden');
+            } else {
+                console.error(`页面 ${pageId} 不存在`);
+            }
+            
+            // 如果是统计页面，更新数据
+            if (pageId === 'stats-page') {
+                this.updateWeeklyStats();
+                this.renderCheckinsChart();
+                this.renderCaloriesChart();
+                this.renderAISuggestions();
+            }
+        },
+        
+        // 设置模态框
+        setupModal() {
+            elements.modal.closeButton.addEventListener('click', () => {
+                elements.modal.container.classList.add('hidden');
+            });
+            
+            elements.modal.cancelButton.addEventListener('click', () => {
+                elements.modal.container.classList.add('hidden');
+            });
+        },
+        
+        // 显示模态框
+        showModal(title, content, confirmCallback) {
+            elements.modal.title.textContent = title;
+            
+            if (typeof content === 'string') {
+                elements.modal.content.innerHTML = `<p>${content}</p>`;
+            } else {
+                elements.modal.content.innerHTML = '';
+                elements.modal.content.appendChild(content);
+            }
+            
+            elements.modal.confirmButton.onclick = () => {
+                confirmCallback();
+                elements.modal.container.classList.add('hidden');
+            };
+            
+            elements.modal.container.classList.remove('hidden');
+        },
+        
+        // 初始化用户资料下拉菜单
+        initUserProfileDropdown() {
+            const user = AppData.user;
+            
+            // 更新下拉菜单中的用户信息
+            document.getElementById('dropdown-user-avatar').textContent = user.name.charAt(0);
+            document.getElementById('dropdown-user-name').textContent = user.name;
+            document.getElementById('dropdown-user-goal').textContent = `目标：${user.fitnessGoal}`;
+            
+            // 设置用户资料按钮点击事件
+            document.getElementById('user-profile').addEventListener('click', (e) => {
+                e.stopPropagation();
+                const dropdown = document.getElementById('user-profile-dropdown');
+                dropdown.classList.toggle('hidden');
+            });
+            
+            // 点击页面其他地方关闭下拉菜单
+            document.addEventListener('click', (e) => {
+                const container = document.getElementById('user-profile-container');
+                if (!container.contains(e.target)) {
+                    document.getElementById('user-profile-dropdown').classList.add('hidden');
+                }
+            });
+            
+            // 编辑个人信息按钮事件
+            document.getElementById('edit-profile').addEventListener('click', () => {
+                this.editProfile();
+                document.getElementById('user-profile-dropdown').classList.add('hidden');
+            });
+            
+            // 身体数据按钮事件
+            document.getElementById('save-body-data').addEventListener('click', () => {
+                this.showBodyDataModal();
+                document.getElementById('user-profile-dropdown').classList.add('hidden');
+            });
+            
+            // 健身目标按钮事件
+            document.getElementById('save-goals').addEventListener('click', () => {
+                this.showGoalsModal();
+                document.getElementById('user-profile-dropdown').classList.add('hidden');
+            });
+            
+            // 导出数据按钮事件
+            document.getElementById('export-data').addEventListener('click', () => {
+                this.exportData();
+                document.getElementById('user-profile-dropdown').classList.add('hidden');
+            });
+            
+            // 清除数据按钮事件
+            document.getElementById('clear-data').addEventListener('click', () => {
+                this.clearData();
+                document.getElementById('user-profile-dropdown').classList.add('hidden');
+            });
+        },
+        
+        // 编辑个人信息
+        editProfile() {
+            const currentName = AppData.user.name;
+            const modalContent = document.createElement('div');
+            modalContent.innerHTML = `
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 mb-2">姓名</label>
+                        <input type="text" id="edit-name" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" value="${currentName}">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">健身目标</label>
+                        <select id="edit-goal" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                            <option value="增肌" ${AppData.user.fitnessGoal === '增肌' ? 'selected' : ''}>增肌</option>
+                            <option value="减脂" ${AppData.user.fitnessGoal === '减脂' ? 'selected' : ''}>减脂</option>
+                            <option value="增强耐力" ${AppData.user.fitnessGoal === '增强耐力' ? 'selected' : ''}>增强耐力</option>
+                            <option value="增强力量" ${AppData.user.fitnessGoal === '增强力量' ? 'selected' : ''}>增强力量</option>
+                            <option value="提高柔韧性" ${AppData.user.fitnessGoal === '提高柔韧性' ? 'selected' : ''}>提高柔韧性</option>
+                            <option value="改善健康" ${AppData.user.fitnessGoal === '改善健康' ? 'selected' : ''}>改善健康</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+            
+            this.showModal('编辑个人信息', modalContent, () => {
+                const newName = document.getElementById('edit-name').value.trim();
+                const newGoal = document.getElementById('edit-goal').value;
+                
+                if (newName) {
+                    AppData.user.name = newName;
+                    AppData.user.fitnessGoal = newGoal;
+                    AppData.saveData();
+                    
+                    // 更新下拉菜单中的用户信息
+                    document.getElementById('dropdown-user-avatar').textContent = newName.charAt(0);
+                    document.getElementById('dropdown-user-name').textContent = newName;
+                    document.getElementById('dropdown-user-goal').textContent = `目标：${newGoal}`;
+                }
+            });
+        },
+        
+        // 显示身体数据模态框
+        showBodyDataModal() {
+            const user = AppData.user;
+            const modalContent = document.createElement('div');
+            modalContent.innerHTML = `
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-gray-700 mb-2">身高 (cm)</label>
+                            <input type="number" id="modal-user-height" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" value="${user.height || ''}" placeholder="请输入身高">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 mb-2">体重 (kg)</label>
+                            <input type="number" id="modal-user-weight" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" value="${user.weight || ''}" placeholder="请输入体重">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-gray-700 mb-2">年龄</label>
+                            <input type="number" id="modal-user-age" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" value="${user.age || ''}" placeholder="请输入年龄">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 mb-2">性别</label>
+                            <select id="modal-user-gender" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                                <option value="male" ${user.gender === 'male' ? 'selected' : ''}>男</option>
+                                <option value="female" ${user.gender === 'female' ? 'selected' : ''}>女</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">每日热量目标 (卡路里)</label>
+                        <input type="number" id="modal-user-calorie-goal" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" value="${user.dailyCalorieGoal || ''}" placeholder="请输入每日热量目标">
+                    </div>
+                </div>
+            `;
+            
+            this.showModal('身体数据', modalContent, () => {
+                const height = parseInt(document.getElementById('modal-user-height').value);
+                const weight = parseInt(document.getElementById('modal-user-weight').value);
+                const age = parseInt(document.getElementById('modal-user-age').value);
+                const gender = document.getElementById('modal-user-gender').value;
+                const calorieGoal = parseInt(document.getElementById('modal-user-calorie-goal').value);
+                
+                // 验证输入
+                if ((height && height <= 0) || (weight && weight <= 0) || (age && age <= 0) || (calorieGoal && calorieGoal <= 0)) {
+                    this.showModal('输入错误', '请输入有效的数值', () => {});
+                    return;
+                }
+                
+                // 更新用户数据
+                if (height) AppData.user.height = height;
+                if (weight) AppData.user.weight = weight;
+                if (age) AppData.user.age = age;
+                AppData.user.gender = gender;
+                if (calorieGoal) AppData.user.dailyCalorieGoal = calorieGoal;
+                
+                AppData.saveData();
+            });
+        },
+        
+        // 显示健身目标模态框
+        showGoalsModal() {
+            const user = AppData.user;
+            const modalContent = document.createElement('div');
+            modalContent.innerHTML = `
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 mb-2">主要目标</label>
+                        <select id="modal-fitness-goal" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                            <option value="增肌" ${user.fitnessGoal === '增肌' ? 'selected' : ''}>增肌</option>
+                            <option value="减脂" ${user.fitnessGoal === '减脂' ? 'selected' : ''}>减脂</option>
+                            <option value="增强耐力" ${user.fitnessGoal === '增强耐力' ? 'selected' : ''}>增强耐力</option>
+                            <option value="增强力量" ${user.fitnessGoal === '增强力量' ? 'selected' : ''}>增强力量</option>
+                            <option value="提高柔韧性" ${user.fitnessGoal === '提高柔韧性' ? 'selected' : ''}>提高柔韧性</option>
+                            <option value="改善健康" ${user.fitnessGoal === '改善健康' ? 'selected' : ''}>改善健康</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">每周运动频率</label>
+                        <select id="modal-weekly-frequency" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                            <option value="3" ${user.weeklyFrequency === 3 ? 'selected' : ''}>3 次/周</option>
+                            <option value="4" ${user.weeklyFrequency === 4 ? 'selected' : ''}>4 次/周</option>
+                            <option value="5" ${user.weeklyFrequency === 5 ? 'selected' : ''}>5 次/周</option>
+                            <option value="6" ${user.weeklyFrequency === 6 ? 'selected' : ''}>6 次/周</option>
+                            <option value="7" ${user.weeklyFrequency === 7 ? 'selected' : ''}>7 次/周</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">每次运动时长 (分钟)</label>
+                        <input type="number" id="modal-exercise-time" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" value="${user.exerciseTime || ''}" placeholder="请输入每次运动时长">
+                    </div>
+                </div>
+            `;
+            
+            this.showModal('健身目标', modalContent, () => {
+                const fitnessGoal = document.getElementById('modal-fitness-goal').value;
+                const weeklyFrequency = parseInt(document.getElementById('modal-weekly-frequency').value);
+                const exerciseTime = parseInt(document.getElementById('modal-exercise-time').value);
+                
+                // 验证输入
+                if (exerciseTime && exerciseTime <= 0) {
+                    this.showModal('输入错误', '请输入有效的运动时长', () => {});
+                    return;
+                }
+                
+                // 更新用户数据
+                AppData.user.fitnessGoal = fitnessGoal;
+                AppData.user.weeklyFrequency = weeklyFrequency;
+                if (exerciseTime) AppData.user.exerciseTime = exerciseTime;
+                
+                AppData.saveData();
+                
+                // 更新下拉菜单中的目标信息
+                document.getElementById('dropdown-user-goal').textContent = `目标：${fitnessGoal}`;
+            });
+        },
+        
+        // 导出数据
+        exportData() {
+            const data = {
+                user: AppData.user,
+                checkins: AppData.checkins,
+                foodRecords: AppData.foodRecords,
+                exportDate: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `fitness-data-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            URL.revokeObjectURL(url);
+        },
+        
+        // 清除数据
+        clearData() {
+            this.showModal('确认清除', '确定要清除所有数据吗？此操作不可恢复。', () => {
+                if (confirm('真的要清除所有数据吗？这将删除所有打卡记录、食物记录和个人信息！')) {
+                    localStorage.clear();
+                    AppData.init();
+                    
+                    // 更新下拉菜单中的用户信息
+                    document.getElementById('dropdown-user-avatar').textContent = AppData.user.name.charAt(0);
+                    document.getElementById('dropdown-user-name').textContent = AppData.user.name;
+                    document.getElementById('dropdown-user-goal').textContent = `目标：${AppData.user.fitnessGoal}`;
+                    
+                    this.initCheckinPage();
+                    this.initFoodPage();
+                    this.initStatsPage();
+                    this.showModal('清除成功', '所有数据已清除', () => {});
+                }
+            });
+        },
+        
+        // 设置用户资料事件
+        setupUserProfile() {
+            this.initUserProfileDropdown();
+        },
+        
+        // 设置可编辑文本功能
+        setupEditableText() {
+            document.addEventListener('click', (e) => {
+                // 如果点击的是可编辑文本
+                if (e.target.classList.contains('editable-text')) {
+                    const element = e.target;
+                    const type = element.dataset.type;
+                    const field = element.dataset.field;
+                    const currentText = element.textContent;
+                    
+                    // 创建输入框
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.value = currentText;
+                    input.className = 'w-full px-2 py-1 border rounded focus:outline-none focus:ring-2 focus:ring-primary';
+                    input.style.textAlign = 'center';
+                    
+                    // 替换文本为输入框
+                    element.textContent = '';
+                    element.appendChild(input);
+                    input.focus();
+                    
+                    // 保存编辑
+                    const saveEdit = () => {
+                        const newText = input.value.trim();
+                        if (newText && newText !== currentText) {
+                            // 更新显示文本
+                            element.textContent = newText;
+                            
+                            // 更新数据
+                            if (type && field && AppData.exerciseTypes[type]) {
+                                AppData.exerciseTypes[type][field] = newText;
+                                AppData.saveData();
+                                
+                                // 更新已保存的运动记录中的名称
+                                AppData.checkins.forEach(checkin => {
+                                    checkin.exercises.forEach(exercise => {
+                                        if (exercise.type === type) {
+                                            exercise.name = newText;
+                                        }
+                                    });
+                                });
+                                AppData.saveData();
+                                
+                                // 重新渲染运动列表
+                                this.renderExercisesList();
+                            }
+                        } else {
+                            // 恢复原文本
+                            element.textContent = currentText;
+                        }
+                    };
+                    
+                    // 按Enter保存
+                    input.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') {
+                            saveEdit();
+                        }
+                    });
+                    
+                    // 点击其他地方保存
+                    const handleClickOutside = (e) => {
+                        if (!element.contains(e.target)) {
+                            saveEdit();
+                            document.removeEventListener('click', handleClickOutside);
+                        }
+                    };
+                    
+                    setTimeout(() => {
+                        document.addEventListener('click', handleClickOutside);
+                    }, 0);
+                }
+            });
+        },
+        
+        // 显示用户资料
+        showUserProfile() {
+            const content = document.createElement('div');
+            content.className = 'space-y-4';
+            
+            content.innerHTML = `
+                <div class="flex flex-col items-center mb-4">
+                    <div class="w-20 h-20 rounded-full bg-primary text-white flex items-center justify-center text-3xl mb-2">
+                        <i class="fa fa-user"></i>
+                    </div>
+                    <p class="font-medium">${AppData.user.name}</p>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 mb-2">健身目标</label>
+                    <select id="fitness-goal" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                        <option value="增肌" ${AppData.user.fitnessGoal === '增肌' ? 'selected' : ''}>增肌</option>
+                        <option value="减脂" ${AppData.user.fitnessGoal === '减脂' ? 'selected' : ''}>减脂</option>
+                        <option value="维持" ${AppData.user.fitnessGoal === '维持' ? 'selected' : ''}>维持</option>
+                        <option value="其他" ${AppData.user.fitnessGoal === '其他' ? 'selected' : ''}>其他</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 mb-2">每日热量目标</label>
+                    <input type="number" id="daily-calorie-goal" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" value="${AppData.user.dailyCalorieGoal}">
+                </div>
+            `;
+            
+            this.showModal('个人资料', content, () => {
+                const fitnessGoal = document.getElementById('fitness-goal').value;
+                const dailyCalorieGoal = parseInt(document.getElementById('daily-calorie-goal').value);
+                
+                if (dailyCalorieGoal <= 0) {
+                    this.showModal('输入错误', '请输入有效的热量目标', () => {});
+                    return;
+                }
+                
+                AppData.user.fitnessGoal = fitnessGoal;
+                AppData.user.dailyCalorieGoal = dailyCalorieGoal;
+                AppData.saveData();
+            });
+        }
+    };
+
+    // 初始化应用
+    document.addEventListener('DOMContentLoaded', () => {
+        App.init();
+    });
+</script>
+</body></html>

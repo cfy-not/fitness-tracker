@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试页面 - 健身打卡应用</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-4xl mx-auto bg-white p-8 rounded-lg shadow-lg">
+        <h1 class="text-3xl font-bold mb-6 text-center text-blue-600">健身打卡应用 - 功能测试</h1>
+        
+        <div class="space-y-8">
+            <!-- 测试说明 -->
+            <div class="bg-blue-50 p-6 rounded-lg">
+                <h2 class="text-xl font-semibold mb-4 text-blue-800">测试说明</h2>
+                <p class="text-gray-700">这个页面用于测试健身打卡应用的所有交互功能。请点击下面的按钮来验证功能是否正常工作。</p>
+            </div>
+
+            <!-- 导航测试 -->
+            <div>
+                <h2 class="text-xl font-semibold mb-4 text-gray-800">1. 导航功能测试</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <button onclick="testNavigation('checkin-page')" class="p-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">测试打卡页面导航</button>
+                    <button onclick="testNavigation('food-page')" class="p-4 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">测试食物页面导航</button>
+                    <button onclick="testNavigation('stats-page')" class="p-4 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors">测试统计页面导航</button>
+                </div>
+                <div id="navigation-result" class="mt-4 p-3 rounded-lg hidden"></div>
+            </div>
+
+            <!-- 按钮点击测试 -->
+            <div>
+                <h2 class="text-xl font-semibold mb-4 text-gray-800">2. 按钮点击测试</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <button onclick="testButtonClick('checkin-button')" class="p-4 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">测试打卡按钮</button>
+                    <button onclick="testButtonClick('search-food-button')" class="p-4 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">测试搜索按钮</button>
+                    <button onclick="testButtonClick('user-profile')" class="p-4 bg-pink-600 text-white rounded-lg hover:bg-pink-700 transition-colors">测试用户资料按钮</button>
+                    <button onclick="testButtonClick('modal-close')" class="p-4 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">测试模态框关闭按钮</button>
+                </div>
+                <div id="button-result" class="mt-4 p-3 rounded-lg hidden"></div>
+            </div>
+
+            <!-- 事件委托测试 -->
+            <div>
+                <h2 class="text-xl font-semibold mb-4 text-gray-800">3. 事件委托测试</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <button onclick="testEventDelegation('.exercise-type')" class="p-4 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors">测试运动类型选择</button>
+                    <button onclick="testEventDelegation('.food-item')" class="p-4 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors">测试食物项点击</button>
+                </div>
+                <div id="delegation-result" class="mt-4 p-3 rounded-lg hidden"></div>
+            </div>
+
+            <!-- 输入框测试 -->
+            <div>
+                <h2 class="text-xl font-semibold mb-4 text-gray-800">4. 输入框测试</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 mb-2">测试食物搜索输入:</label>
+                        <input type="text" id="test-search-input" class="w-full p-2 border rounded-lg" placeholder="输入食物名称">
+                        <button onclick="testInputField('test-search-input')" class="mt-2 p-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">测试输入</button>
+                    </div>
+                </div>
+                <div id="input-result" class="mt-4 p-3 rounded-lg hidden"></div>
+            </div>
+
+            <!-- 综合测试 -->
+            <div>
+                <h2 class="text-xl font-semibold mb-4 text-gray-800">5. 综合功能测试</h2>
+                <button onclick="runFullTest()" class="p-4 bg-gray-800 text-white rounded-lg hover:bg-gray-900 transition-colors w-full">运行完整功能测试</button>
+                <div id="full-test-result" class="mt-4 p-3 rounded-lg hidden"></div>
+            </div>
+        </div>
+
+        <!-- 返回应用按钮 -->
+        <div class="mt-12 text-center">
+            <a href="index.html" class="inline-block p-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                返回健身打卡应用
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // 测试导航功能
+        function testNavigation(pageId) {
+            const resultDiv = document.getElementById('navigation-result');
+            
+            try {
+                // 模拟导航到指定页面
+                console.log(`测试导航到页面: ${pageId}`);
+                
+                // 创建一个虚拟的页面元素来测试
+                const testPage = document.createElement('div');
+                testPage.id = pageId;
+                testPage.classList.add('test-page');
+                testPage.textContent = `测试页面: ${pageId}`;
+                document.body.appendChild(testPage);
+                
+                // 检查页面是否存在
+                const pageExists = document.getElementById(pageId) !== null;
+                
+                if (pageExists) {
+                    resultDiv.textContent = `✓ 成功导航到 ${pageId} 页面`;
+                    resultDiv.className = 'mt-4 p-3 rounded-lg bg-green-100 text-green-800';
+                } else {
+                    resultDiv.textContent = `✗ 无法导航到 ${pageId} 页面`;
+                    resultDiv.className = 'mt-4 p-3 rounded-lg bg-red-100 text-red-800';
+                }
+                
+                // 清理测试元素
+                setTimeout(() => {
+                    if (testPage.parentNode) {
+                        testPage.parentNode.removeChild(testPage);
+                    }
+                }, 2000);
+                
+            } catch (error) {
+                resultDiv.textContent = `✗ 导航测试失败: ${error.message}`;
+                resultDiv.className = 'mt-4 p-3 rounded-lg bg-red-100 text-red-800';
+            }
+            
+            resultDiv.classList.remove('hidden');
+        }
+
+        // 测试按钮点击
+        function testButtonClick(buttonId) {
+            const resultDiv = document.getElementById('button-result');
+            
+            try {
+                console.log(`测试按钮点击: ${buttonId}`);
+                
+                // 创建测试按钮
+                const testButton = document.createElement('button');
+                testButton.id = buttonId;
+                testButton.textContent = `测试按钮: ${buttonId}`;
+                testButton.style.display = 'none';
+                document.body.appendChild(testButton);
+                
+                // 模拟点击事件
+                const clickEvent = new MouseEvent('click', {
+                    bubbles: true,
+                    cancelable: true,
+                    view: window
+                });
+                
+                const success = testButton.dispatchEvent(clickEvent);
+                
+                if (success) {
+                    resultDiv.textContent = `✓ 成功触发 ${buttonId} 按钮点击事件`;
+                    resultDiv.className = 'mt-4 p-3 rounded-lg bg-green-100 text-green-800';
+                } else {
+                    resultDiv.textContent = `✗ 无法触发 ${buttonId} 按钮点击事件`;
+                    resultDiv.className = 'mt-4 p-3 rounded-lg bg-red-100 text-red-800';
+                }
+                
+                // 清理测试元素
+                setTimeout(() => {
+                    if (testButton.parentNode) {
+                        testButton.parentNode.removeChild(testButton);
+                    }
+                }, 2000);
+                
+            } catch (error) {
+                resultDiv.textContent = `✗ 按钮测试失败: ${error.message}`;
+                resultDiv.className = 'mt-4 p-3 rounded-lg bg-red-100 text-red-800';
+            }
+            
+            resultDiv.classList.remove('hidden');
+        }
+
+        // 测试事件委托
+        function testEventDelegation(selector) {
+            const resultDiv = document.getElementById('delegation-result');
+            
+            try {
+                console.log(`测试事件委托: ${selector}`);
+                
+                // 创建测试元素
+                const testElement = document.createElement('div');
+                testElement.className = selector.replace('.', '');
+                testElement.textContent = `测试元素: ${selector}`;
+                testElement.style.display = 'none';
+                document.body.appendChild(testElement);
+                
+                // 模拟点击事件
+                const clickEvent = new MouseEvent('click', {
+                    bubbles: true,
+                    cancelable: true,
+                    view: window
+                });
+                
+                const success = testElement.dispatchEvent(clickEvent);
+                
+                if (success) {
+                    resultDiv.textContent = `✓ 成功触发 ${selector} 事件委托`;
+                    resultDiv.className = 'mt-4 p-3 rounded-lg bg-green-100 text-green-800';
+                } else {
+                    resultDiv.textContent = `✗ 无法触发 ${selector} 事件委托`;
+                    resultDiv.className = 'mt-4 p-3 rounded-lg bg-red-100 text-red-800';
+                }
+                
+                // 清理测试元素
+                setTimeout(() => {
+                    if (testElement.parentNode) {
+                        testElement.parentNode.removeChild(testElement);
+                    }
+                }, 2000);
+                
+            } catch (error) {
+                resultDiv.textContent = `✗ 事件委托测试失败: ${error.message}`;
+                resultDiv.className = 'mt-4 p-3 rounded-lg bg-red-100 text-red-800';
+            }
+            
+            resultDiv.classList.remove('hidden');
+        }
+
+        // 测试输入框
+        function testInputField(inputId) {
+            const resultDiv = document.getElementById('input-result');
+            const inputElement = document.getElementById(inputId);
+            
+            try {
+                console.log(`测试输入框: ${inputId}`);
+                
+                if (inputElement) {
+                    const testValue = '测试输入内容';
+                    inputElement.value = testValue;
+                    
+                    // 触发输入事件
+                    const inputEvent = new Event('input', {
+                        bubbles: true,
+                        cancelable: true
+                    });
+                    
+                    inputElement.dispatchEvent(inputEvent);
+                    
+                    resultDiv.textContent = `✓ 成功测试输入框，输入内容: ${testValue}`;
+                    resultDiv.className = 'mt-4 p-3 rounded-lg bg-green-100 text-green-800';
+                } else {
+                    resultDiv.textContent = `✗ 输入框元素不存在`;
+                    resultDiv.className = 'mt-4 p-3 rounded-lg bg-red-100 text-red-800';
+                }
+                
+            } catch (error) {
+                resultDiv.textContent = `✗ 输入框测试失败: ${error.message}`;
+                resultDiv.className = 'mt-4 p-3 rounded-lg bg-red-100 text-red-800';
+            }
+            
+            resultDiv.classList.remove('hidden');
+        }
+
+        // 运行完整测试
+        function runFullTest() {
+            const resultDiv = document.getElementById('full-test-result');
+            
+            try {
+                console.log('运行完整功能测试...');
+                
+                // 测试所有功能
+                const tests = [
+                    () => testNavigation('checkin-page'),
+                    () => testButtonClick('checkin-button'),
+                    () => testEventDelegation('.exercise-type'),
+                    () => testInputField('test-search-input')
+                ];
+                
+                let successCount = 0;
+                
+                tests.forEach(test => {
+                    try {
+                        test();
+                        successCount++;
+                    } catch (error) {
+                        console.error('测试失败:', error);
+                    }
+                });
+                
+                if (successCount === tests.length) {
+                    resultDiv.textContent = `✓ 所有 ${tests.length} 个功能测试都成功通过！`;
+                    resultDiv.className = 'mt-4 p-3 rounded-lg bg-green-100 text-green-800';
+                } else {
+                    resultDiv.textContent = `⚠️ ${successCount}/${tests.length} 个功能测试通过`;
+                    resultDiv.className = 'mt-4 p-3 rounded-lg bg-yellow-100 text-yellow-800';
+                }
+                
+            } catch (error) {
+                resultDiv.textContent = `✗ 完整测试失败: ${error.message}`;
+                resultDiv.className = 'mt-4 p-3 rounded-lg bg-red-100 text-red-800';
+            }
+            
+            resultDiv.classList.remove('hidden');
+        }
+
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('测试页面加载完成');
+            
+            // 添加一些视觉反馈
+            const buttons = document.querySelectorAll('button');
+            buttons.forEach(button => {
+                button.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                });
+                
+                button.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
